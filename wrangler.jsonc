@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jl-lubricentro",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Base y KV propios de JL. Los id se completan al crearlos (wrangler d1 create / kv namespace create).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "jl-lubricentro", "database_id": "REEMPLAZAR_AL_CREAR", "migrations_dir": "migrations" }
+  ],
+  "kv_namespaces": [{ "binding": "KV", "id": "REEMPLAZAR_AL_CREAR" }],
+  "vars": {
+    "COMERCIO_ID": "jl",
+    "ALLOWED_ORIGINS": "https://jl.tabora.ar,https://jlubricentro.com,https://www.jlubricentro.com",
+    "PUBLIC_URL": "https://jlubricentro.com",
+    "WA_TEMPLATE_CODIGO": "codigo_tabora",
+    "WA_TEMPLATE_LANG": "es_AR",
+    // Plantilla para recordatorios automáticos: vacía = el cron no manda nada.
+    "WA_TEMPLATE_RECORDATORIO": ""
+  },
+  // Secretos (wrangler secret put): WHATSAPP_TOKEN, WHATSAPP_PHONE_ID.
+  "triggers": { "crons": ["0 12 * * *"] },
+  "routes": [
+    { "pattern": "jl.tabora.ar", "custom_domain": true },
+    { "pattern": "jlubricentro.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}
