@@ -3,7 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { TIPOS_GRUPO, type TipoGrupo } from '../../shared/domain';
 import { api, miles } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
-import { Button, Card, Empty, ErrorText, EstadoBadge, Field, IconButton, Modal, Segmented, Select, Spinner, TextArea, Toggle } from '../ui/ui';
+import { Button, Card, Empty, ErrorText, EstadoBadge, Field, IconButton, Modal, PageHead, Segmented, Select, Spinner, TextArea, Toggle } from '../ui/ui';
 import { ClienteBuscador } from './ClienteBuscador';
 import { VehiculoModal } from './ClienteModal';
 import type { Vehiculo } from './types';
@@ -19,7 +19,7 @@ export function Grupos() {
   const [abierto, setAbierto] = useState<Grupo | null>(null);
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex justify-end"><Button onClick={() => setEdit('nuevo')}><Plus size={18} />Nuevo grupo</Button></div>
+      <PageHead title="Empresas" chip={data ? data.grupos.length : undefined} actions={<Button onClick={() => setEdit('nuevo')}><Plus size={17} />Nueva empresa</Button>} />
       {loading && !data ? <Spinner /> : !data?.grupos.length ? <Empty>Sin empresas ni flotas cargadas.</Empty> : (
         <div className="grid gap-3 md:grid-cols-2">
           {data.grupos.map((g) => (
@@ -47,7 +47,7 @@ function GrupoDetalle({ g, onClose, onEdit, onChange }: { g: Grupo; onClose: () 
       <div className="flex flex-col gap-5">
         <div className="text-sm text-muted">{[TIPOS_GRUPO[g.tipo], g.contactoNombre, g.telefono, g.contactoEmail, g.direccion].filter(Boolean).join(' · ')}</div>
         <div className="flex flex-col gap-2">
-          <h4 className="font-display text-lg font-bold uppercase">Personas</h4>
+          <h4 className="text-[19px] font-bold">Personas</h4>
           <p className="text-sm text-muted">Los encargados ven la flota desde Mi Lubricentro con su WhatsApp.</p>
           <ul className="flex flex-wrap gap-2">
             {personas.map((p) => (
@@ -70,7 +70,7 @@ function GrupoDetalle({ g, onClose, onEdit, onChange }: { g: Grupo; onClose: () 
         </div>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <h4 className="font-display text-lg font-bold uppercase">Flota</h4>
+            <h4 className="text-[19px] font-bold">Flota</h4>
             <Button size="sm" variant="secondary" onClick={() => setVehiculo('nuevo')}><Plus size={16} />Agregar vehículo</Button>
           </div>
           {vs.loading && !vs.data ? <Spinner /> : !vs.data?.vehiculos.length ? <Empty>Sin vehículos.</Empty> : vs.data.vehiculos.map((v) => (

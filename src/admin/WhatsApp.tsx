@@ -4,7 +4,7 @@ import { formatArPhone } from '../../shared/domain';
 import { waLink } from '../../shared/mensajes';
 import { api, fechaCorta, miles } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
-import { Card, Empty, Segmented, Spinner } from '../ui/ui';
+import { Card, Empty, PageHead, Segmented, Spinner, btnCls } from '../ui/ui';
 
 interface Rec { servicioId: string; proxFecha: string | null; proxKm: number | null; recordatorioAt: string | null; patente: string; marca: string; modelo: string; kmActual: number; nombre: string; telefono: string | null; vencido: boolean; mensaje: string }
 
@@ -23,6 +23,7 @@ export function WhatsApp() {
 
   return (
     <section className="flex flex-col gap-4">
+      <PageHead title="Avisos de service" chip={data ? n(true) + n(false) : undefined} />
       {data?.automatico && <p className="text-sm text-muted">Los avisos de 7 días antes salen solos todas las mañanas.</p>}
       <Segmented value={vista} onChange={setVista} options={[{ value: 'vencidos', label: `Vencidos (${n(true)})` }, { value: 'proximos', label: `Próximos 15 días (${n(false)})` }]} />
       {loading && !data ? <Spinner /> : !lista.length ? <Empty>No hay avisos pendientes.</Empty> : (
@@ -37,7 +38,7 @@ export function WhatsApp() {
                 {r.recordatorioAt && <div className="text-sm text-ok">Avisado el {fechaCorta(r.recordatorioAt)}</div>}
               </div>
               {r.telefono ? (
-                <button type="button" onClick={() => enviar(r)} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-hover cursor-pointer active:scale-[0.97] transition-transform">
+                <button type="button" onClick={() => enviar(r)} className={btnCls('primary', 'sm')}>
                   <MessageCircle size={16} />{r.recordatorioAt ? 'Reenviar' : 'Avisar'}
                 </button>
               ) : <span className="text-sm text-muted">Sin WhatsApp</span>}

@@ -14,9 +14,9 @@
   },
   // Base y KV propios de JL. Los id se completan al crearlos (wrangler d1 create / kv namespace create).
   "d1_databases": [
-    { "binding": "DB", "database_name": "jl-lubricentro", "database_id": "REEMPLAZAR_AL_CREAR", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "jl-lubricentro", "database_id": "74f683d3-bdee-4cf4-ba33-65c8b1561e50", "migrations_dir": "migrations" }
   ],
-  "kv_namespaces": [{ "binding": "KV", "id": "REEMPLAZAR_AL_CREAR" }],
+  "kv_namespaces": [{ "binding": "KV", "id": "5593e97840694f70a97a3dddfd92394a" }],
   "vars": {
     "COMERCIO_ID": "jl",
     "ALLOWED_ORIGINS": "https://jl.tabora.ar,https://jlubricentro.com,https://www.jlubricentro.com",

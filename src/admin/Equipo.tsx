@@ -20,7 +20,7 @@ export function Equipo({ onClose, yo }: { onClose: () => void; yo: string }) {
         {loading && !data ? <Spinner /> : (
           <ul className="flex flex-col gap-2">
             {data?.equipo.filter((a) => a.activo).map((a) => (
-              <li key={a.id} className="flex items-center justify-between rounded-xl border border-line bg-field px-3 py-2">
+              <li key={a.id} className="flex items-center justify-between rounded-ctl border border-line bg-field px-3 py-2">
                 <span><span className="font-semibold">{a.nombre}</span> <span className="text-sm text-muted">· {formatArPhone(a.telefono)} · {a.rol === 'dueno' ? 'dueño' : 'empleado'}</span></span>
                 {a.rol !== 'dueno' && a.id !== yo && <IconButton label={`Quitar a ${a.nombre}`} onClick={async () => { if (confirm(`¿Quitar a ${a.nombre}?`)) { await api(`/api/admin/equipo/${a.id}`, 'DELETE', {}); void reload(); } }}><Trash2 size={16} /></IconButton>}
               </li>

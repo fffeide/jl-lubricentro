@@ -3,7 +3,7 @@ import { Minus, Plus, Trash2 } from 'lucide-react';
 import { FORMAS_PAGO, normalizarPatente, type FormaPago } from '../../shared/domain';
 import { api, fechaCorta, pesos } from '../lib/api';
 import { useDebounced, useLoad } from '../lib/useLoad';
-import { Button, Card, Empty, ErrorText, Field, IconButton, Segmented, Spinner, useToast } from '../ui/ui';
+import { Button, Card, Empty, ErrorText, Field, IconButton, PageHead, Segmented, Spinner, useToast } from '../ui/ui';
 import { CategoriaChips, type Producto } from './Productos';
 
 interface Venta { id: string; total: number; formaPago: FormaPago; clienteNombre: string; fecha: string; patente: string | null; detalle: string }
@@ -49,6 +49,8 @@ export function Caja() {
   }
 
   return (
+    <>
+    <PageHead title="Caja" chip={cart.length ? `${cart.reduce((a, i) => a + i.cant, 0)} en la venta` : undefined} />
     <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="flex min-w-0 flex-col gap-3">
         <Field aria-label="Buscar producto" placeholder="Buscar producto o código de barras" value={q} onChange={(e) => setQ(e.target.value)}
@@ -68,7 +70,7 @@ export function Caja() {
 
       <aside className="flex flex-col gap-3 lg:sticky lg:top-36 lg:self-start">
         <Card className="flex flex-col gap-3">
-          <h3 className="font-display text-xl font-bold uppercase">Venta</h3>
+          <h2 className="text-[19px] font-bold">Venta</h2>
           {!cart.length ? <p className="text-sm text-muted">Tocá un producto para sumarlo.</p> : (
             <ul className="flex flex-col gap-2">
               {cart.map((i) => (
@@ -85,13 +87,13 @@ export function Caja() {
           <Field label="Patente" placeholder="Opcional" autoCapitalize="characters" value={patente} onChange={(e) => setPatente(e.target.value)} hint={dueno ?? undefined} />
           <Field label="Nombre" placeholder="Opcional" value={nombre} onChange={(e) => setNombre(e.target.value)} />
           <Segmented label="Pago" value={formaPago} onChange={setFormaPago} options={Object.entries(FORMAS_PAGO).map(([value, label]) => ({ value: value as FormaPago, label }))} />
-          <div className="flex items-baseline justify-between"><span className="text-muted">Total</span><span className="font-display text-3xl font-bold tabular-nums">{pesos(total)}</span></div>
+          <div className="flex items-baseline justify-between"><span className="text-muted">Total</span><span className="text-[30px] font-bold leading-none tracking-[-0.03em] tnum">{pesos(total)}</span></div>
           <ErrorText>{error}</ErrorText>
           <Button disabled={!cart.length} loading={loading} onClick={cobrar}>Cobrar</Button>
         </Card>
 
         <Card className="flex flex-col gap-2">
-          <h3 className="font-display text-lg font-bold uppercase">Hoy</h3>
+          <h2 className="text-[17px] font-bold">Hoy</h2>
           {!ventas.data?.hoy.length ? <p className="text-sm text-muted">Sin ventas hoy.</p> : ventas.data.hoy.map((h) => (
             <div key={h.formaPago} className="flex justify-between text-sm"><span>{FORMAS_PAGO[h.formaPago]} ({h.n})</span><span className="tabular-nums">{pesos(h.total)}</span></div>
           ))}
@@ -109,5 +111,6 @@ export function Caja() {
         </Card>
       </aside>
     </section>
+    </>
   );
 }

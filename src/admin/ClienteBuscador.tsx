@@ -16,7 +16,7 @@ export function ClienteBuscador({ label = 'Cliente', onPick }: { label?: string;
     <div className="relative">
       <Field label={label} placeholder="Nombre, patente o teléfono" value={q} onChange={(e) => setQ(e.target.value)} />
       {res.length > 0 && (
-        <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-line bg-field">
+        <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-ctl border border-line bg-field">
           {res.map((c) => (
             <li key={c.id}>
               <button type="button" className="w-full px-3 py-2 text-left hover:bg-line cursor-pointer" onClick={() => { onPick(c); setQ(''); setRes([]); }}>

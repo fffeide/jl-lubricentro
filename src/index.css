@@ -1,30 +1,90 @@
 @import 'tailwindcss';
 
-/* Colores de jlubricentro.com, en un solo tono por detalle (Fede P7). */
-@theme {
-  --color-bg: #0a0b12;
-  --color-surface: #12141c;
-  --color-field: #1a1d28;
-  --color-line: #272b38;
-  --color-text: #e8e8ea;
-  --color-muted: #9aa3b2;
-  --color-brand: #dc2626;
-  --color-brand-hover: #c81e1e;
-  --color-ok: #22c55e;
-  --color-warn: #f59e0b;
-  --font-sans: 'Barlow', system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+/* Letra única (P6): Bricolage Grotesque, servida desde el propio dominio. */
+@font-face {
+  font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url('/fonts/bricolage-grotesque-normal-400-800-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url('/fonts/bricolage-grotesque-normal-400-800-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-html { background: var(--color-bg); color: var(--color-text); -webkit-tap-highlight-color: transparent; }
-body { font-family: var(--font-sans); min-height: 100dvh; }
-* { font-style: normal !important; } /* Fede F5: sin itálicas */
-:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Paleta de Tábora (crema, tinta marrón y un acento), con el rojo de JL en el lugar del naranja.
+   Claro de día; de 20 a 7 los mismos colores invertidos. */
+:root {
+  --cream: #fbf7f1; --cream-2: #f3ebdf; --cream-3: #ece2d3;
+  --ink: #17110d; --ink-2: #2a211a; --ink-cream: #f4ead8;
+  --line: #e4d8c6; --line-2: #d8c8b2;
+  --muted: #6b6053; --faint: #8a7e6f;
+  --red: #dc2626; --red-hi: #ef4444; --red-ink: #b91c1c;
+  --ok: #2f8f57; --warn: #a85a14; --bad: #c2412c;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --cream: #15110e; --cream-2: #1e1813; --cream-3: #2a2119;
+  --ink: #f4ead8; --ink-2: #e6d9c4; --ink-cream: #17110d;
+  --line: #31281f; --line-2: #3e3329;
+  --muted: #b6a896; --faint: #8f8272;
+  --red-ink: #f87171; --ok: #5ccb92; --warn: #f0a53a; --bad: #f2705f;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--cream-2);
+  --color-surface: var(--cream);
+  --color-field: var(--cream-2);
+  --color-soft: var(--cream-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-text: var(--ink);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-on-ink: var(--ink-cream);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brand: var(--red);
+  --color-brand-hover: var(--red-hi);
+  --color-brand-ink: var(--red-ink);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+}
+@theme {
+  --font-sans: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --radius-sheet: 22px;
+  --radius-card: 16px;
+  --radius-ctl: 12px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --shadow-sheet: 0 1px 2px rgb(23 17 13 / .05);
+  --shadow-pop: 0 24px 60px -20px rgb(23 17 13 / .35);
+}
+
+html { background: var(--cream-2); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+body { font-family: var(--font-sans); min-height: 100dvh; font-size: 15px; }
+* { font-style: normal !important; } /* F5: sin itálicas */
+h1, h2, h3 { letter-spacing: -0.03em; text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: rgb(220 38 38 / .22); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 input, select, textarea { font: inherit; }
 input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; }
+select { appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236b6053' stroke-width='2'><path d='M2 4l4 4 4-4'/></svg>"); background-repeat: no-repeat; background-position: right 12px center; }
 .scroll-x { overflow-x: auto; scrollbar-width: none; }
 .scroll-x::-webkit-scrollbar { display: none; }
+.tnum { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
-@keyframes enter { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
-.enter { animation: enter 180ms var(--ease-out); }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(.97); } }
+.enter { animation: enter 200ms var(--ease-out); }
+.sheet-up { animation: sheet-up 320ms var(--ease-drawer); }
+.fade { animation: fade 200ms ease-out; }
+@media (min-width: 640px) { .sheet-up { animation: pop 200ms var(--ease-out); } }

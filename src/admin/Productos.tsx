@@ -3,16 +3,16 @@ import { Plus } from 'lucide-react';
 import { CATEGORIAS, type Categoria } from '../../shared/domain';
 import { api, miles, pesos } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
-import { Button, Card, Empty, ErrorText, Field, Modal, Select, Spinner, TextArea, cx } from '../ui/ui';
+import { Button, Card, Empty, ErrorText, Field, Modal, PageHead, Select, Spinner, TextArea, cx } from '../ui/ui';
 
 export interface Producto { id: string; nombre: string; categoria: Categoria; marca: string; descripcion: string; precio: number; stock: number; codigoBarras: string }
 
 export function CategoriaChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="scroll-x -mx-4 flex gap-2 px-4">
+    <div className="scroll-x -mx-4 flex gap-2 px-4 sm:mx-0 sm:flex-wrap sm:px-0">
       {[['todos', 'Todos'], ...Object.entries(CATEGORIAS)].map(([k, v]) => (
         <button key={k} type="button" onClick={() => onChange(k)} aria-pressed={value === k}
-          className={cx('h-9 shrink-0 rounded-full border px-3 text-sm font-semibold cursor-pointer transition-colors duration-150', value === k ? 'border-brand bg-brand text-white' : 'border-line bg-field text-muted hover:text-text')}>
+          className={cx('min-h-9 shrink-0 rounded-full border px-3.5 text-[13.5px] font-semibold cursor-pointer transition-colors duration-150', value === k ? 'border-ink bg-ink text-on-ink' : 'border-line bg-surface text-ink-2 hover:bg-field')}>
           {v}
         </button>
       ))}
@@ -28,10 +28,8 @@ export function Productos() {
   const lista = (data?.productos ?? []).filter((p) => (cat === 'todos' || p.categoria === cat) && (!q || `${p.nombre} ${p.marca} ${p.codigoBarras}`.toLowerCase().includes(q.toLowerCase())));
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex gap-2">
-        <Field aria-label="Buscar producto" placeholder="Buscar producto o código" value={q} onChange={(e) => setQ(e.target.value)} className="flex-1" />
-        <Button onClick={() => setEdit('nuevo')}><Plus size={18} /><span className="hidden sm:inline">Agregar producto</span></Button>
-      </div>
+      <PageHead title="Productos" chip={data ? data.productos.length : undefined} actions={<Button onClick={() => setEdit('nuevo')}><Plus size={17} />Agregar producto</Button>} />
+      <Field aria-label="Buscar producto" type="search" placeholder="Buscar producto o código" value={q} onChange={(e) => setQ(e.target.value)} />
       <CategoriaChips value={cat} onChange={setCat} />
       {loading && !data ? <Spinner /> : !lista.length ? <Empty>No hay productos.</Empty> : (
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

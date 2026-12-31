@@ -31,7 +31,7 @@ export function ClienteModal({ id, onClose, onChange }: { id: string; onClose: (
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-col gap-0.5 text-sm text-muted">
-              {data.cliente.telefono && <a className="text-text hover:underline" href={`https://wa.me/${data.cliente.telefono}`} target="_blank" rel="noopener noreferrer">{formatArPhone(data.cliente.telefono)}</a>}
+              {data.cliente.telefono && <a className="font-semibold text-ink hover:underline" href={`https://wa.me/${data.cliente.telefono}`} target="_blank" rel="noopener noreferrer">{formatArPhone(data.cliente.telefono)}</a>}
               {data.cliente.dni && <span>DNI {data.cliente.dni}</span>}
               {data.cliente.email && <span>{data.cliente.email}</span>}
               <span>Última visita: {fechaCorta(data.cliente.ultima_visita)}</span>
@@ -40,7 +40,7 @@ export function ClienteModal({ id, onClose, onChange }: { id: string; onClose: (
             </div>
             <div className="flex items-center gap-1">
               <div className="mr-2 text-right">
-                <div className="font-display text-3xl font-bold tabular-nums">{miles(data.puntos)}</div>
+                <div className="text-[30px] font-bold leading-none tracking-[-0.03em] tnum">{miles(data.puntos)}</div>
                 <div className="text-xs text-muted">puntos</div>
               </div>
               <IconButton label="Editar" onClick={() => setEditando(true)}><Pencil size={18} /></IconButton>
@@ -50,7 +50,7 @@ export function ClienteModal({ id, onClose, onChange }: { id: string; onClose: (
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <h4 className="font-display text-lg font-bold uppercase">Autos</h4>
+              <h4 className="text-[19px] font-bold">Autos</h4>
               <Button size="sm" variant="secondary" onClick={() => setVehiculo('nuevo')}><Plus size={16} />Agregar auto</Button>
             </div>
             {!data.vehiculos.length && <Empty>Todavía no tiene autos.</Empty>}
@@ -143,7 +143,7 @@ export function NuevoClienteModal({ onClose, onCreated }: { onClose: () => void;
           <Field label="DNI" inputMode="numeric" value={c.dni} onChange={(e) => setC({ ...c, dni: e.target.value })} />
           <Field label="Email" type="email" className="col-span-2" value={c.email} onChange={(e) => setC({ ...c, email: e.target.value })} />
         </div>
-        <h4 className="font-display text-lg font-bold uppercase">Auto</h4>
+        <h4 className="text-[19px] font-bold">Auto</h4>
         <VehiculoFields v={v} set={setV} />
         <ErrorText>{error}</ErrorText>
       </form>
@@ -222,7 +222,7 @@ function HistorialModal({ vehiculo, servicios, onClose, onChange }: { vehiculo: 
 export function ServicioItem({ s, onBorrar }: { s: Servicio; onBorrar?: () => void }) {
   const filtros = Object.entries(s.filtros).filter(([, v]) => v).map(([k]) => k === 'habitaculo' ? 'habitáculo' : k);
   return (
-    <li className="rounded-xl border border-line bg-field p-3 text-sm">
+    <li className="rounded-ctl border border-line bg-field p-3 text-sm">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="font-semibold">{TIPOS_SERVICIO[s.tipo as TipoServicio] ?? s.tipo} · {fechaCorta(s.fecha)}</div>

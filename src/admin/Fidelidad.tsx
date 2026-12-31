@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { api, fechaCorta, miles } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
-import { Button, Card, Empty, ErrorText, Field, Modal, Segmented, Select, Spinner, Toggle, useToast } from '../ui/ui';
+import { Button, Card, Empty, ErrorText, Field, Modal, PageHead, Segmented, Select, Spinner, Toggle, useToast } from '../ui/ui';
 import { ClienteBuscador } from './ClienteBuscador';
 import type { ClienteFila } from './types';
 
@@ -35,9 +35,11 @@ export function Fidelidad() {
   }
 
   return (
+    <>
+    <PageHead title="Puntos y premios" />
     <section className="grid gap-4 lg:grid-cols-2">
       <Card className="flex flex-col gap-3">
-        <h3 className="font-display text-xl font-bold uppercase">Cómo se suman</h3>
+        <h3 className="text-[19px] font-bold">Cómo se suman</h3>
         <Segmented value={cfg.modo} onChange={(modo) => setCfg({ ...cfg, modo })} options={[{ value: 'fijo', label: 'Por visita' }, { value: 'monto', label: 'Por monto' }]} />
         {cfg.modo === 'fijo'
           ? <Field label="Puntos por service" inputMode="numeric" value={String(cfg.puntosFijos)} onChange={(e) => setCfg({ ...cfg, puntosFijos: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
@@ -46,7 +48,7 @@ export function Fidelidad() {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <h3 className="font-display text-xl font-bold uppercase">Canjear</h3>
+        <h3 className="text-[19px] font-bold">Canjear</h3>
         {cliente ? <p>{cliente.nombre} · <strong>{miles(cliente.puntos)} puntos</strong> <button className="text-sm text-muted underline cursor-pointer" onClick={() => setCliente(null)}>cambiar</button></p>
           : <ClienteBuscador onPick={setCliente} />}
         <Select label="Recompensa" value={rid} onChange={(e) => setRid(e.target.value)}>
@@ -59,14 +61,14 @@ export function Fidelidad() {
 
       <Card className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-xl font-bold uppercase">Recompensas</h3>
+          <h3 className="text-[19px] font-bold">Recompensas</h3>
           <Button size="sm" variant="secondary" onClick={() => setEdit('nueva')}><Plus size={16} />Agregar</Button>
         </div>
         {!data.recompensas.length ? <Empty>Sin recompensas.</Empty> : (
           <ul className="flex flex-col gap-2">
             {data.recompensas.map((r) => (
               <li key={r.id}>
-                <button type="button" onClick={() => setEdit(r)} className={`flex w-full justify-between gap-2 rounded-xl border border-line bg-field p-3 text-left cursor-pointer hover:border-muted/50 ${r.activa ? '' : 'opacity-60'}`}>
+                <button type="button" onClick={() => setEdit(r)} className={`flex w-full justify-between gap-2 rounded-ctl border border-line bg-field p-3 text-left cursor-pointer hover:border-muted/50 ${r.activa ? '' : 'opacity-60'}`}>
                   <span><span className="font-semibold">{r.nombre}</span>{r.descripcion && <span className="block text-sm text-muted">{r.descripcion}</span>}</span>
                   <span className="shrink-0 tabular-nums">{miles(r.puntos)} pts</span>
                 </button>
@@ -77,7 +79,7 @@ export function Fidelidad() {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <h3 className="font-display text-xl font-bold uppercase">Últimos canjes</h3>
+        <h3 className="text-[19px] font-bold">Últimos canjes</h3>
         {!data.canjes.length ? <p className="text-sm text-muted">Todavía no hubo canjes.</p> : (
           <ul className="flex flex-col gap-2 text-sm">
             {data.canjes.map((k) => <li key={k.id} className="flex justify-between gap-2"><span>{fechaCorta(k.fecha)} · {k.cliente} · {k.recompensa}</span><span className="tabular-nums text-muted">-{miles(k.puntos)}</span></li>)}
@@ -86,6 +88,7 @@ export function Fidelidad() {
       </Card>
       {edit && <RecompensaModal r={edit === 'nueva' ? null : edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); void reload(); }} />}
     </section>
+    </>
   );
 }
 

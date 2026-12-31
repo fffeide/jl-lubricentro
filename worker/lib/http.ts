@@ -22,7 +22,7 @@ export function withSecurityHeaders(res: Response): Response {
   out.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   out.headers.set(
     'Content-Security-Policy',
-    "default-src 'self'; img-src 'self' data: https://media.base44.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   );
   return out;
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
-import { Button, Card, Empty, ErrorText, Field, IconButton, Modal, Spinner } from '../ui/ui';
+import { Button, Card, Empty, ErrorText, Field, IconButton, Modal, PageHead, Spinner } from '../ui/ui';
 import { ClienteBuscador } from './ClienteBuscador';
 import type { ClienteFila } from './types';
 
@@ -15,7 +15,7 @@ export function Familias() {
   const accion = async (fn: () => Promise<unknown>) => { try { await fn(); setError(''); void reload(); } catch (e) { setError((e as Error).message); } };
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex justify-end"><Button onClick={() => setNueva(true)}><Plus size={18} />Nueva familia</Button></div>
+      <PageHead title="Familias" chip={data ? data.familias.length : undefined} actions={<Button onClick={() => setNueva(true)}><Plus size={17} />Nueva familia</Button>} />
       <ErrorText>{error}</ErrorText>
       {loading && !data ? <Spinner /> : !data?.familias.length ? <Empty>Todavía no hay familias. También las arman los clientes desde Mi Lubricentro.</Empty> : (
         <div className="grid gap-3 md:grid-cols-2">

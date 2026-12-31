@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../lib/api';
 import { cleanCode, lastLoginId, parseLoginId, rememberLoginId } from '../lib/loginId';
-import { Button, ErrorText, Field } from './ui';
+import { Button, ErrorText, Field, Logo, ThemeToggle } from './ui';
 
 export function Login({ rol, titulo, onDone }: { rol: 'cliente' | 'admin'; titulo: string; onDone: (r: { needsRegistration?: boolean }) => void }) {
   const [telefono, setTelefono] = useState(lastLoginId());
@@ -43,17 +43,19 @@ export function Login({ rol, titulo, onDone }: { rol: 'cliente' | 'admin'; titul
   }
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col justify-center gap-8 px-5 py-10">
-      <div className="flex flex-col items-center gap-4">
-        <img src="/logo-jl.png" alt="JL Lubricentro" className="h-16 w-auto" />
-        <h1 className="font-display text-3xl font-bold uppercase tracking-tight">{titulo}</h1>
+    <div className="relative flex min-h-[100dvh] items-center justify-center bg-bg px-4 py-10">
+      <ThemeToggle className="absolute right-4 top-4" />
+      <div className="enter flex w-full max-w-[400px] flex-col gap-7 rounded-sheet border border-line bg-surface px-6 py-8 shadow-sheet sm:px-8 sm:py-10">
+      <div className="flex flex-col items-start gap-5">
+        <Logo className="h-11" />
+        <h1 className="text-[34px] font-bold leading-none">{titulo}</h1>
       </div>
       {!phone ? (
         <form onSubmit={pedir} className="flex flex-col gap-4">
           <Field label="Tu WhatsApp" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="11 2345 6789"
             value={telefono} onChange={(e) => setTelefono(e.target.value)} autoFocus />
           <ErrorText>{error}</ErrorText>
-          <Button type="submit" loading={loading}>Pedir código</Button>
+          <Button type="submit" size="lg" loading={loading}>Pedir código</Button>
         </form>
       ) : (
         <form onSubmit={entrar} className="flex flex-col gap-4">
@@ -61,15 +63,16 @@ export function Login({ rol, titulo, onDone }: { rol: 'cliente' | 'admin'; titul
             className="[&_input]:text-center [&_input]:text-2xl [&_input]:tracking-[0.4em] [&_input]:tabular-nums"
             value={codigo} onChange={(e) => setCodigo(cleanCode(e.target.value))} autoFocus />
           <ErrorText>{error}</ErrorText>
-          <Button type="submit" loading={loading}>Entrar</Button>
-          <div className="flex justify-between text-sm">
-            <button type="button" className="text-muted hover:text-text cursor-pointer" onClick={() => { setPhone(null); setCodigo(''); setError(''); }}>Cambiar número</button>
-            <button type="button" disabled={espera > 0 || loading} className="text-text disabled:text-muted cursor-pointer disabled:cursor-default" onClick={() => pedir()}>
+          <Button type="submit" size="lg" loading={loading}>Entrar</Button>
+          <div className="flex justify-between text-[13.5px] font-semibold">
+            <button type="button" className="text-muted hover:text-ink cursor-pointer" onClick={() => { setPhone(null); setCodigo(''); setError(''); }}>Cambiar número</button>
+            <button type="button" disabled={espera > 0 || loading} className="text-brand-ink disabled:text-faint cursor-pointer disabled:cursor-default" onClick={() => pedir()}>
               {espera > 0 ? `Reenviar en ${espera}s` : 'Reenviar'}
             </button>
           </div>
         </form>
       )}
+      </div>
     </div>
   );
 }

@@ -2,6 +2,9 @@ import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import { Spinner, ToastProvider } from './ui/ui';
+import { startTheme } from './lib/theme';
+
+startTheme();
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 const HubApp = lazy(() => import('./hub/HubApp'));

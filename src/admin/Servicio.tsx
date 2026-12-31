@@ -3,7 +3,7 @@ import { MessageCircle, X } from 'lucide-react';
 import { TIPOS_SERVICIO, sumarDias, type TipoServicio } from '../../shared/domain';
 import { mensajeBienvenida, mensajeServicio, waLink } from '../../shared/mensajes';
 import { api, hoy, miles } from '../lib/api';
-import { Button, ErrorText, Field, Modal, Segmented, Select, TextArea, Toggle } from '../ui/ui';
+import { Button, ErrorText, Field, Modal, Segmented, Select, TextArea, Toggle, btnCls } from '../ui/ui';
 import type { Vehiculo } from './types';
 
 const PASOS = ['Datos', 'Fluidos y filtros', 'Próximo y cobro'];
@@ -61,11 +61,11 @@ export function NuevoServicioModal({ vehiculo, cliente, onClose, onSaved }: {
     return (
       <Modal title="Service guardado" onClose={onClose} footer={<>
         <Button variant="ghost" onClick={onClose}>Listo</Button>
-        {cliente?.telefono && <a href={waLink(cliente.telefono, hecho.mensaje)} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-4 font-semibold text-white hover:bg-brand-hover"><MessageCircle size={18} />Enviar WhatsApp</a>}
+        {cliente?.telefono && <a href={waLink(cliente.telefono, hecho.mensaje)} target="_blank" rel="noopener noreferrer" className={btnCls('primary')}><MessageCircle size={18} />Enviar WhatsApp</a>}
       </>}>
         <div className="flex flex-col gap-3">
           {hecho.puntos > 0 && <p>Sumó <strong>{hecho.puntos} puntos</strong>.</p>}
-          <pre className="whitespace-pre-wrap rounded-xl border border-line bg-field p-3 font-sans text-sm">{hecho.mensaje}</pre>
+          <pre className="whitespace-pre-wrap rounded-ctl border border-line bg-field p-3 font-sans text-sm">{hecho.mensaje}</pre>
           {!cliente?.telefono && <p className="text-sm text-muted">El cliente no tiene WhatsApp cargado.</p>}
         </div>
       </Modal>
@@ -117,7 +117,7 @@ export function NuevoServicioModal({ vehiculo, cliente, onClose, onSaved }: {
             <ul className="flex flex-wrap gap-2">
               {otros.map((o, i) => (
                 <li key={i} className="inline-flex items-center gap-1 rounded-full border border-line bg-field py-1 pl-3 pr-1 text-sm">
-                  {o}<button type="button" aria-label={`Quitar ${o}`} className="rounded-full p-1 text-muted hover:text-text cursor-pointer" onClick={() => setOtros(otros.filter((_, j) => j !== i))}><X size={14} /></button>
+                  {o}<button type="button" aria-label={`Quitar ${o}`} className="rounded-full p-1 text-muted hover:text-ink cursor-pointer" onClick={() => setOtros(otros.filter((_, j) => j !== i))}><X size={14} /></button>
                 </li>
               ))}
             </ul>

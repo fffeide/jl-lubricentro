@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Download, Plus, Search } from 'lucide-react';
-import { formatArPhone } from '../../shared/domain';
+import { ChevronRight, Download, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { api, fechaCorta, miles } from '../lib/api';
 import { useDebounced, useLoad } from '../lib/useLoad';
-import { Button, Card, Empty, Field, Select, Spinner, Stat } from '../ui/ui';
+import { Button, Chips, Empty, Field, List, Modal, PageHead, Row, Segmented, Select, Spinner, Stats, btnCls } from '../ui/ui';
 import { ClienteModal, NuevoClienteModal } from './ClienteModal';
 import type { ClienteFila } from './types';
 
 interface Resumen { clientes: number; autos: number; hoy: number; marcas: string[] }
+type Tipo = 'todos' | 'aviso' | 'empresa' | 'puntos';
+type Orden = 'ultima' | 'puntos' | 'nombre';
 
 export function Clientes() {
   const resumen = useLoad<Resumen>('/api/admin/resumen');
   const [q, setQ] = useState('');
-  const [marca, setMarca] = useState('');
-  const [tipo, setTipo] = useState('todos');
-  const [orden, setOrden] = useState('ultima');
-  const [puntosMin, setPuntosMin] = useState('');
+  const [tipo, setTipo] = useState<Tipo>('todos');
+  const [filtros, setFiltros] = useState({ marca: '', orden: 'ultima' as Orden, puntosMin: '' });
+  const [verFiltros, setVerFiltros] = useState(false);
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<ClienteFila[]>([]);
   const [total, setTotal] = useState(0);
@@ -23,8 +23,8 @@ export function Clientes() {
   const [abierto, setAbierto] = useState<string | null>(null);
   const [nuevo, setNuevo] = useState(false);
   const dq = useDebounced(q);
-  const dp = useDebounced(puntosMin);
-  const params = new URLSearchParams({ q: dq, marca, tipo, orden, puntosMin: dp });
+  const params = new URLSearchParams({ q: dq, marca: filtros.marca, tipo, orden: filtros.orden, puntosMin: filtros.puntosMin });
+  const activos = [filtros.marca, filtros.orden !== 'ultima', filtros.puntosMin].filter(Boolean).length;
 
   async function cargar(p = 0) {
     setLoading(true);
@@ -34,72 +34,85 @@ export function Clientes() {
       setTotal(r.total); setPage(p);
     } finally { setLoading(false); }
   }
-  useEffect(() => { void cargar(0); }, [dq, marca, tipo, orden, dp]); // eslint-disable-line react-hooks/exhaustive-deps
-
+  useEffect(() => { void cargar(0); }, [dq, tipo, filtros]); // eslint-disable-line react-hooks/exhaustive-deps
   const refrescar = () => { void cargar(0); void resumen.reload(); };
 
   return (
     <section className="flex flex-col gap-5">
-      <div className="grid grid-cols-3 gap-3">
-        <Stat label="Clientes" value={miles(resumen.data?.clientes)} />
-        <Stat label="Autos" value={miles(resumen.data?.autos)} />
-        <Stat label="Hoy" value={miles(resumen.data?.hoy)} />
-      </div>
+      <PageHead title="Clientes" chip={resumen.data ? miles(resumen.data.clientes) : undefined}
+        actions={<>
+          <a href={`/api/admin/clientes.csv?${params}`} download className={btnCls('secondary')}><Download size={16} /><span className="max-sm:sr-only">Exportar</span></a>
+          <Button onClick={() => setNuevo(true)}><Plus size={17} />Agregar cliente</Button>
+        </>} />
+
+      <Stats items={[
+        { label: 'Clientes', value: miles(resumen.data?.clientes) },
+        { label: 'Autos', value: miles(resumen.data?.autos) },
+        { label: 'Hoy', value: miles(resumen.data?.hoy) },
+      ]} />
 
       <div className="flex flex-col gap-3">
         <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
-            <Field aria-label="Buscar" placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} className="[&_input]:pl-10" />
+          <div className="relative min-w-0 flex-1">
+            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-faint" aria-hidden />
+            <Field aria-label="Buscar" type="search" placeholder="Nombre, patente o teléfono" value={q} onChange={(e) => setQ(e.target.value)} className="[&_input]:pl-10" />
           </div>
-          <Button onClick={() => setNuevo(true)}><Plus size={18} /><span className="hidden sm:inline">Agregar cliente</span></Button>
-          <a href={`/api/admin/clientes.csv?${params}`} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-field px-3 text-[15px] font-semibold hover:border-muted/50" download>
-            <Download size={18} /><span className="hidden sm:inline">CSV</span>
-          </a>
+          <button type="button" onClick={() => setVerFiltros(true)} className={btnCls('secondary', 'md', 'min-h-11 px-4')}>
+            <SlidersHorizontal size={16} /><span className="max-sm:sr-only">Filtrar</span>
+            {activos > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{activos}</span>}
+          </button>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Select aria-label="Marca" value={marca} onChange={(e) => setMarca(e.target.value)}>
-            <option value="">Marca</option>
-            {resumen.data?.marcas.map((m) => <option key={m}>{m}</option>)}
-          </Select>
-          <Select aria-label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
-            <option value="todos">Todos</option>
-            <option value="aviso">Les toca service</option>
-            <option value="empresa">Empresas</option>
-            <option value="puntos">Con puntos</option>
-          </Select>
-          <Select aria-label="Orden" value={orden} onChange={(e) => setOrden(e.target.value)}>
-            <option value="ultima">Última visita</option>
-            <option value="puntos">Más puntos</option>
-            <option value="nombre">Nombre</option>
-          </Select>
-          <Field aria-label="Puntos mínimos" placeholder="Puntos mín." inputMode="numeric" value={puntosMin} onChange={(e) => setPuntosMin(e.target.value.replace(/\D/g, ''))} />
-        </div>
+        <Chips value={tipo} onChange={setTipo} options={[
+          { value: 'todos', label: 'Todos' }, { value: 'aviso', label: 'Les toca service' }, { value: 'puntos', label: 'Con puntos' }, { value: 'empresa', label: 'Empresas' },
+        ]} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted">{miles(total)} {total === 1 ? 'cliente' : 'clientes'}</p>
-        {rows.map((c) => (
-          <Card key={c.id} onClick={() => setAbierto(c.id)} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <div className="truncate font-semibold">{c.nombre}</div>
-              <div className="truncate text-sm text-muted">{c.vehiculos || 'Sin autos'}</div>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-x-4 gap-y-1 text-sm text-muted sm:justify-end">
-              {c.telefono && <span>{formatArPhone(c.telefono)}</span>}
-              <span>{c.autos} {c.autos === 1 ? 'auto' : 'autos'}</span>
-              <span className="text-text">{miles(c.puntos)} pts</span>
-              <span>Última: {fechaCorta(c.ultima_visita)}</span>
-            </div>
-          </Card>
-        ))}
+      <div className="flex flex-col gap-3">
+        {!!rows.length && (
+          <List>
+            {rows.map((c) => (
+              <Row key={c.id} onClick={() => setAbierto(c.id)}>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-field text-[13px] font-bold text-ink-2">{c.nombre.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
+                <span className="grid min-w-0 flex-1 gap-0.5">
+                  <b className="truncate text-[15px] font-semibold">{c.nombre}</b>
+                  <small className="truncate text-[13px] text-muted">{c.vehiculos || 'Sin autos'}</small>
+                </span>
+                <span className="hidden shrink-0 text-right text-[13px] text-muted sm:grid">
+                  <span>Última visita</span><b className="font-semibold text-ink-2">{fechaCorta(c.ultima_visita)}</b>
+                </span>
+                {c.puntos > 0 && <span className="shrink-0 rounded-full bg-field px-2.5 py-1 text-[12.5px] font-bold tnum">{miles(c.puntos)} pts</span>}
+                <ChevronRight size={18} className="shrink-0 text-faint" />
+              </Row>
+            ))}
+          </List>
+        )}
         {loading && <Spinner />}
         {!loading && !rows.length && <Empty>No hay clientes con esos filtros.</Empty>}
         {!loading && rows.length < total && <Button variant="secondary" onClick={() => cargar(page + 1)}>Ver más</Button>}
       </div>
 
+      {verFiltros && <FiltrosModal marcas={resumen.data?.marcas ?? []} value={filtros} onClose={() => setVerFiltros(false)} onApply={(f) => { setFiltros(f); setVerFiltros(false); }} />}
       {abierto && <ClienteModal id={abierto} onClose={() => setAbierto(null)} onChange={refrescar} />}
       {nuevo && <NuevoClienteModal onClose={() => setNuevo(false)} onCreated={(id) => { setNuevo(false); refrescar(); setAbierto(id); }} />}
     </section>
+  );
+}
+
+function FiltrosModal({ marcas, value, onClose, onApply }: { marcas: string[]; value: { marca: string; orden: Orden; puntosMin: string }; onClose: () => void; onApply: (v: { marca: string; orden: Orden; puntosMin: string }) => void }) {
+  const [f, setF] = useState(value);
+  return (
+    <Modal title="Filtrar" onClose={onClose} footer={<>
+      <Button variant="ghost" onClick={() => onApply({ marca: '', orden: 'ultima', puntosMin: '' })}>Limpiar</Button>
+      <Button onClick={() => onApply(f)}>Ver clientes</Button>
+    </>}>
+      <div className="flex flex-col gap-4">
+        <Segmented label="Ordenar por" value={f.orden} onChange={(orden) => setF({ ...f, orden })} options={[{ value: 'ultima', label: 'Última visita' }, { value: 'puntos', label: 'Puntos' }, { value: 'nombre', label: 'Nombre' }]} />
+        <Select label="Marca" value={f.marca} onChange={(e) => setF({ ...f, marca: e.target.value })}>
+          <option value="">Todas</option>
+          {marcas.map((m) => <option key={m}>{m}</option>)}
+        </Select>
+        <Field label="Puntos mínimos" inputMode="numeric" placeholder="0" value={f.puntosMin} onChange={(e) => setF({ ...f, puntosMin: e.target.value.replace(/\D/g, '') })} />
+      </div>
+    </Modal>
   );
 }
