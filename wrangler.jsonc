@@ -29,8 +29,7 @@
   // Secretos (wrangler secret put): WHATSAPP_TOKEN, WHATSAPP_PHONE_ID.
   "triggers": { "crons": ["0 12 * * *"] },
   "routes": [
-    { "pattern": "jl.tabora.ar", "custom_domain": true },
-    { "pattern": "jlubricentro.com", "custom_domain": true }
+    { "pattern": "jl.tabora.ar", "custom_domain": true }
   ],
   "observability": { "enabled": true }
 }
