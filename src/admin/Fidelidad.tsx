@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Gift, History, Plus, Sparkles, Trophy } from 'lucide-react';
 import { api, fechaCorta, miles } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
-import { Button, Card, Empty, ErrorText, Field, Modal, PageHead, Segmented, Select, Spinner, Toggle, useToast } from '../ui/ui';
+import { Button, Card, Empty, ErrorText, Field, IconTile, Modal, PageHead, Segmented, Select, Spinner, Toggle, useToast } from '../ui/ui';
 import { ClienteBuscador } from './ClienteBuscador';
 import type { ClienteFila } from './types';
 
@@ -39,7 +39,7 @@ export function Fidelidad() {
     <PageHead title="Puntos y premios" />
     <section className="grid gap-4 lg:grid-cols-2">
       <Card className="flex flex-col gap-3">
-        <h3 className="text-[19px] font-bold">Cómo se suman</h3>
+        <h3 className="flex items-center gap-2.5 text-[19px] font-bold"><IconTile color="pink"><Sparkles size={16} /></IconTile>Cómo se suman</h3>
         <Segmented value={cfg.modo} onChange={(modo) => setCfg({ ...cfg, modo })} options={[{ value: 'fijo', label: 'Por visita' }, { value: 'monto', label: 'Por monto' }]} />
         {cfg.modo === 'fijo'
           ? <Field label="Puntos por service" inputMode="numeric" value={String(cfg.puntosFijos)} onChange={(e) => setCfg({ ...cfg, puntosFijos: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
@@ -48,7 +48,7 @@ export function Fidelidad() {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <h3 className="text-[19px] font-bold">Canjear</h3>
+        <h3 className="flex items-center gap-2.5 text-[19px] font-bold"><IconTile color="green"><Gift size={16} /></IconTile>Canjear</h3>
         {cliente ? <p>{cliente.nombre} · <strong>{miles(cliente.puntos)} puntos</strong> <button className="text-sm text-muted underline cursor-pointer" onClick={() => setCliente(null)}>cambiar</button></p>
           : <ClienteBuscador onPick={setCliente} />}
         <Select label="Recompensa" value={rid} onChange={(e) => setRid(e.target.value)}>
@@ -61,7 +61,7 @@ export function Fidelidad() {
 
       <Card className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-[19px] font-bold">Recompensas</h3>
+          <h3 className="flex items-center gap-2.5 text-[19px] font-bold"><IconTile color="amber"><Trophy size={16} /></IconTile>Recompensas</h3>
           <Button size="sm" variant="secondary" onClick={() => setEdit('nueva')}><Plus size={16} />Agregar</Button>
         </div>
         {!data.recompensas.length ? <Empty>Sin recompensas.</Empty> : (
@@ -79,7 +79,7 @@ export function Fidelidad() {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <h3 className="text-[19px] font-bold">Últimos canjes</h3>
+        <h3 className="flex items-center gap-2.5 text-[19px] font-bold"><IconTile color="violet"><History size={16} /></IconTile>Últimos canjes</h3>
         {!data.canjes.length ? <p className="text-sm text-muted">Todavía no hubo canjes.</p> : (
           <ul className="flex flex-col gap-2 text-sm">
             {data.canjes.map((k) => <li key={k.id} className="flex justify-between gap-2"><span>{fechaCorta(k.fecha)} · {k.cliente} · {k.recompensa}</span><span className="tabular-nums text-muted">-{miles(k.puntos)}</span></li>)}

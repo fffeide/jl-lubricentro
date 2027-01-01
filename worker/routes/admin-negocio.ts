@@ -1,8 +1,7 @@
 import { CATEGORIAS, FORMAS_PAGO, TIPOS_GRUPO, calcularPuntos, hoyAR, normalizarNombre, normalizarPatente, sumarDias, type Categoria, type FormaPago, type TipoGrupo } from '../../shared/domain';
 import { mensajeRecordatorio } from '../../shared/mensajes';
 import { newId } from '../lib/crypto';
-import { normalizeEmail } from '../lib/email';
-import { getConfig, saldoPuntos, vehiculosCon } from '../lib/data';
+import { atendioValido, getConfig, saldoPuntos, vehiculosCon } from '../lib/data';
 import { HttpError, json } from '../lib/http';
 import { bool, id, int, oneOf, str } from '../lib/validate';
 import { sendTemplate } from '../lib/whatsapp';
@@ -108,9 +107,10 @@ async function crearVenta(ctx: Ctx) {
     vehiculoId = v.id;
     clienteId = v.cliente_id;
   }
+  const atendio = await atendioValido(env, b);
   const vid = newId();
-  const stmts = [env.DB.prepare('INSERT INTO ventas (id, comercio_id, cliente_id, vehiculo_id, cliente_nombre, forma_pago, total, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(vid, env.COMERCIO_ID, clienteId, vehiculoId, str(b, 'clienteNombre', 80), formaPago, total, ctx.session.sujetoId)];
+  const stmts = [env.DB.prepare('INSERT INTO ventas (id, comercio_id, cliente_id, vehiculo_id, cliente_nombre, forma_pago, total, created_by, atendio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(vid, env.COMERCIO_ID, clienteId, vehiculoId, str(b, 'clienteNombre', 80), formaPago, total, ctx.session.sujetoId, atendio)];
   for (const p of prods.results) {
     const cant = pedidos.get(p.id)!;
     stmts.push(env.DB.prepare('INSERT INTO venta_items (id, comercio_id, venta_id, producto_id, nombre, cantidad, precio_unit) VALUES (?, ?, ?, ?, ?, ?, ?)')
@@ -138,7 +138,7 @@ async function ventas(ctx: Ctx) {
   const c = ctx.env.COMERCIO_ID;
   const hoy = hoyAR();
   const [lista, tot] = await ctx.env.DB.batch([
-    ctx.env.DB.prepare(`SELECT v.id, v.total, v.forma_pago AS formaPago, v.cliente_nombre AS clienteNombre, v.created_at AS fecha, ve.patente,
+    ctx.env.DB.prepare(`SELECT v.id, v.total, v.forma_pago AS formaPago, v.cliente_nombre AS clienteNombre, v.atendio, v.created_at AS fecha, ve.patente,
       (SELECT group_concat(i.cantidad || ' x ' || i.nombre, ', ') FROM venta_items i WHERE i.comercio_id = v.comercio_id AND i.venta_id = v.id) AS detalle
       FROM ventas v LEFT JOIN vehiculos ve ON ve.id = v.vehiculo_id AND ve.comercio_id = v.comercio_id
       WHERE v.comercio_id = ? ORDER BY v.created_at DESC LIMIT 100`).bind(c),
@@ -372,34 +372,29 @@ async function ajustarPuntos(ctx: Ctx) {
   return json({ saldo: await saldoPuntos(ctx.env, cid) });
 }
 
-// ---------- Equipo (quién entra al panel) ----------
+// ---------- Equipo: nombres de quienes atienden (no entran al panel) ----------
 async function equipo(ctx: Ctx) {
-  const r = await ctx.env.DB.prepare('SELECT id, nombre, email, rol, activo FROM admins WHERE comercio_id = ? ORDER BY rol, nombre').bind(ctx.env.COMERCIO_ID).all();
+  const r = await ctx.env.DB.prepare('SELECT id, nombre FROM equipo WHERE comercio_id = ? AND activo = 1 ORDER BY nombre').bind(ctx.env.COMERCIO_ID).all();
   return json({ equipo: r.results });
 }
 
 async function soloDueno(ctx: Ctx) {
   const a = await ctx.env.DB.prepare("SELECT 1 FROM admins WHERE comercio_id = ? AND id = ? AND rol = 'dueno' AND activo = 1").bind(ctx.env.COMERCIO_ID, ctx.session.sujetoId).first();
-  if (!a) throw new HttpError(403, 'Solo el dueño puede cambiar el equipo.');
+  if (!a) throw new HttpError(403, 'Solo el titular puede cambiar el equipo.');
 }
 
 async function sumarEquipo(ctx: Ctx) {
   await soloDueno(ctx);
-  const email = normalizeEmail(ctx.body.email);
-  if (!email) throw new HttpError(400, 'Revisá el email.');
-  await ctx.env.DB.prepare(`INSERT INTO admins (id, comercio_id, nombre, email, rol) VALUES (?, ?, ?, ?, 'empleado')
-    ON CONFLICT(comercio_id, email) WHERE email IS NOT NULL DO UPDATE SET activo = 1, nombre = excluded.nombre`).bind(newId(), ctx.env.COMERCIO_ID, normalizarNombre(str(ctx.body, 'nombre', 60, true)), email).run();
+  const nombre = normalizarNombre(str(ctx.body, 'nombre', 40, true));
+  if (!nombre) throw new HttpError(400, 'Escribí el nombre.');
+  await ctx.env.DB.prepare(`INSERT INTO equipo (id, comercio_id, nombre) VALUES (?, ?, ?)
+    ON CONFLICT(comercio_id, nombre) DO UPDATE SET activo = 1`).bind(newId(), ctx.env.COMERCIO_ID, nombre).run();
   return json({ ok: true }, 201);
 }
 
 async function quitarEquipo(ctx: Ctx) {
   await soloDueno(ctx);
-  const aid = id(ctx.params[0]);
-  if (aid === ctx.session.sujetoId) throw new HttpError(400, 'No podés quitarte a vos.');
-  await ctx.env.DB.batch([
-    ctx.env.DB.prepare("UPDATE admins SET activo = 0 WHERE comercio_id = ? AND id = ? AND rol <> 'dueno'").bind(ctx.env.COMERCIO_ID, aid),
-    ctx.env.DB.prepare("DELETE FROM sesiones WHERE comercio_id = ? AND rol = 'admin' AND sujeto_id = ?").bind(ctx.env.COMERCIO_ID, aid),
-  ]);
+  await ctx.env.DB.prepare('UPDATE equipo SET activo = 0 WHERE comercio_id = ? AND id = ?').bind(ctx.env.COMERCIO_ID, id(ctx.params[0])).run();
   return json({ ok: true });
 }
 

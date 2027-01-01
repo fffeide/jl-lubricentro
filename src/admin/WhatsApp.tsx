@@ -4,7 +4,7 @@ import { formatArPhone } from '../../shared/domain';
 import { waLink } from '../../shared/mensajes';
 import { api, fechaCorta, miles } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
-import { Card, Empty, PageHead, Segmented, Spinner, btnCls } from '../ui/ui';
+import { Badge, Card, Empty, PageHead, Segmented, Spinner, avatarTone, btnCls } from '../ui/ui';
 
 interface Rec { servicioId: string; proxFecha: string | null; proxKm: number | null; recordatorioAt: string | null; patente: string; marca: string; modelo: string; kmActual: number; nombre: string; telefono: string | null; vencido: boolean; mensaje: string }
 
@@ -30,15 +30,18 @@ export function WhatsApp() {
         <div className="flex flex-col gap-2">
           {lista.map((r) => (
             <Card key={r.servicioId} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <div className="font-semibold">{r.nombre} · <span className="font-mono text-sm">{r.patente}</span></div>
+              <div className="flex min-w-0 items-start gap-3">
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-bold ${avatarTone(r.nombre)}`}>{r.nombre.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
+                <div className="min-w-0">
+                <div className="font-semibold">{r.nombre} <span className="ml-1 rounded-[6px] border border-line-2 px-1.5 text-[12px] font-semibold tracking-wider text-ink-2 tnum">{r.patente}</span></div>
                 <div className="text-sm text-muted">
                   {[r.marca, r.modelo].filter(Boolean).join(' ')} · {[r.proxFecha && fechaCorta(r.proxFecha), r.proxKm && `${miles(r.proxKm)} km (hoy ${miles(r.kmActual)})`].filter(Boolean).join(' · ')}
                 </div>
-                {r.recordatorioAt && <div className="text-sm text-ok">Avisado el {fechaCorta(r.recordatorioAt)}</div>}
+                {r.recordatorioAt && <div className="mt-1"><Badge tone="ok">Avisado el {fechaCorta(r.recordatorioAt)}</Badge></div>}
+                </div>
               </div>
               {r.telefono ? (
-                <button type="button" onClick={() => enviar(r)} className={btnCls('primary', 'sm')}>
+                <button type="button" onClick={() => enviar(r)} className={btnCls('brand', 'sm', 'bg-c-green border-c-green hover:bg-c-green hover:border-c-green hover:brightness-110')}>
                   <MessageCircle size={16} />{r.recordatorioAt ? 'Reenviar' : 'Avisar'}
                 </button>
               ) : <span className="text-sm text-muted">Sin WhatsApp</span>}

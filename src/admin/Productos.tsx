@@ -3,9 +3,18 @@ import { Plus } from 'lucide-react';
 import { CATEGORIAS, type Categoria } from '../../shared/domain';
 import { api, miles, pesos } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
-import { Button, Card, Empty, ErrorText, Field, Modal, PageHead, Select, Spinner, TextArea, cx } from '../ui/ui';
+import { Badge, Button, Card, Empty, ErrorText, Field, Modal, PageHead, SOLID, Select, Spinner, TINT, TextArea, cx, type Color } from '../ui/ui';
 
 export interface Producto { id: string; nombre: string; categoria: Categoria; marca: string; descripcion: string; precio: number; stock: number; codigoBarras: string }
+
+export const CAT_COLOR: Record<string, Color> = {
+  lubricantes: 'amber', refrigerantes: 'teal', filtros: 'blue', liquido_frenos: 'red', aditivos_limpieza: 'violet', herramientas: 'green', accesorios: 'pink',
+};
+
+export function CategoriaBadge({ categoria }: { categoria: string }) {
+  const c = CAT_COLOR[categoria] ?? 'blue';
+  return <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[11.5px] font-semibold ${TINT[c]}`}>{CATEGORIAS[categoria as keyof typeof CATEGORIAS] ?? categoria}</span>;
+}
 
 export function CategoriaChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -13,7 +22,7 @@ export function CategoriaChips({ value, onChange }: { value: string; onChange: (
       {[['todos', 'Todos'], ...Object.entries(CATEGORIAS)].map(([k, v]) => (
         <button key={k} type="button" onClick={() => onChange(k)} aria-pressed={value === k}
           className={cx('min-h-9 shrink-0 rounded-full border px-3.5 text-[13.5px] font-semibold cursor-pointer transition-colors duration-150', value === k ? 'border-ink bg-ink text-on-ink' : 'border-line bg-surface text-ink-2 hover:bg-field')}>
-          {v}
+          {k !== 'todos' && <i className={`mr-1.5 inline-block h-2 w-2 rounded-full align-middle ${SOLID[CAT_COLOR[k]]}`} aria-hidden />}{v}
         </button>
       ))}
     </div>
@@ -35,10 +44,10 @@ export function Productos() {
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((p) => (
             <Card key={p.id} onClick={() => setEdit(p)} className="flex flex-col gap-1">
-              <div className="flex justify-between gap-2"><span className="font-semibold">{p.nombre}</span><span className="tabular-nums">{pesos(p.precio)}</span></div>
-              <div className="flex justify-between text-sm text-muted">
-                <span>{[CATEGORIAS[p.categoria], p.marca].filter(Boolean).join(' · ')}</span>
-                <span className={p.stock <= 3 ? 'text-warn' : ''}>Stock {miles(p.stock)}</span>
+              <div className="flex justify-between gap-2"><span className="font-semibold">{p.nombre}</span><span className="font-semibold tnum">{pesos(p.precio)}</span></div>
+              <div className="mt-1 flex items-center justify-between gap-2 text-sm text-muted">
+                <span className="flex min-w-0 items-center gap-2"><CategoriaBadge categoria={p.categoria} />{p.marca && <span className="truncate">{p.marca}</span>}</span>
+                <Badge tone={p.stock <= 0 ? 'bad' : p.stock <= 3 ? 'warn' : 'ok'}>Stock {miles(p.stock)}</Badge>
               </div>
             </Card>
           ))}

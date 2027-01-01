@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BarChart3, Boxes, Building2, ExternalLink, Gift, House, LogOut, Menu, MessageCircle, ShoppingCart, UserCog, Users } from 'lucide-react';
 import { api } from '../lib/api';
 import { Login } from '../ui/Login';
-import { Logo, Spinner, ThemeToggle, cx } from '../ui/ui';
+import { IconTile, Logo, Spinner, TINT, ThemeToggle, cx, type Color } from '../ui/ui';
 import { Clientes } from './Clientes';
 import { Estadisticas } from './Estadisticas';
 import { Productos } from './Productos';
@@ -14,16 +14,16 @@ import { Fidelidad } from './Fidelidad';
 import { Equipo } from './Equipo';
 
 type Tab = 'clientes' | 'caja' | 'whatsapp' | 'estadisticas' | 'productos' | 'familias' | 'grupos' | 'fidelidad';
-type Item = { value: Tab; label: string; short: string; icon: typeof Users };
+type Item = { value: Tab; label: string; short: string; icon: typeof Users; color: Color };
 const NAV: Item[] = [
-  { value: 'clientes', label: 'Clientes', short: 'Clientes', icon: Users },
-  { value: 'caja', label: 'Caja', short: 'Caja', icon: ShoppingCart },
-  { value: 'whatsapp', label: 'Avisos de service', short: 'Avisos', icon: MessageCircle },
-  { value: 'estadisticas', label: 'Números', short: 'Números', icon: BarChart3 },
-  { value: 'productos', label: 'Productos', short: 'Productos', icon: Boxes },
-  { value: 'fidelidad', label: 'Puntos y premios', short: 'Puntos', icon: Gift },
-  { value: 'familias', label: 'Familias', short: 'Familias', icon: House },
-  { value: 'grupos', label: 'Empresas', short: 'Empresas', icon: Building2 },
+  { value: 'clientes', label: 'Clientes', short: 'Clientes', icon: Users, color: 'blue' },
+  { value: 'caja', label: 'Caja', short: 'Caja', icon: ShoppingCart, color: 'red' },
+  { value: 'whatsapp', label: 'Avisos de service', short: 'Avisos', icon: MessageCircle, color: 'green' },
+  { value: 'estadisticas', label: 'Números', short: 'Números', icon: BarChart3, color: 'violet' },
+  { value: 'productos', label: 'Productos', short: 'Productos', icon: Boxes, color: 'amber' },
+  { value: 'fidelidad', label: 'Puntos y premios', short: 'Puntos', icon: Gift, color: 'pink' },
+  { value: 'familias', label: 'Familias', short: 'Familias', icon: House, color: 'teal' },
+  { value: 'grupos', label: 'Empresas', short: 'Empresas', icon: Building2, color: 'blue' },
 ];
 const DOCK: Tab[] = ['clientes', 'whatsapp', 'caja', 'estadisticas'];
 
@@ -72,9 +72,9 @@ export default function AdminApp() {
             const on = tab === it.value;
             return (
               <button key={it.value} type="button" onClick={() => ir(it.value)} aria-current={on ? 'page' : undefined}
-                className={cx('flex min-h-[38px] items-center gap-3 rounded-ctl border px-3 text-left text-[14.5px] cursor-pointer transition-colors duration-150',
-                  on ? 'border-line bg-surface font-semibold text-brand-ink shadow-sheet' : 'border-transparent font-medium text-ink-2 hover:bg-ink/[.045] hover:text-ink')}>
-                <it.icon size={18} className={on ? 'text-brand-ink' : 'opacity-80'} />{it.label}
+                className={cx('flex min-h-[40px] items-center gap-2.5 rounded-ctl border px-2 text-left text-[14.5px] cursor-pointer transition-colors duration-150',
+                  on ? 'border-line bg-surface font-semibold text-ink shadow-sheet' : 'border-transparent font-medium text-ink-2 hover:bg-ink/[.045] hover:text-ink')}>
+                <IconTile color={it.color} className="h-7 w-7 rounded-[8px]"><it.icon size={15} strokeWidth={2.2} /></IconTile>{it.label}
               </button>
             );
           })}
@@ -83,7 +83,7 @@ export default function AdminApp() {
           {dueno && <button type="button" onClick={() => setEquipo(true)} className="inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface text-[12.5px] font-semibold transition-colors hover:bg-field cursor-pointer"><UserCog size={14} />Equipo</button>}
           <div className="flex min-w-0 items-center gap-2.5 px-1.5 pt-1">
             <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-ink text-[12.5px] font-bold text-on-ink">{iniciales(me.admin.nombre)}</span>
-            <span className="grid min-w-0 flex-1 leading-tight"><b className="truncate text-[13.5px] font-bold">{me.admin.nombre}</b><small className="text-xs text-muted">{dueno ? 'Dueño' : 'Empleado'}</small></span>
+            <span className="grid min-w-0 flex-1 leading-tight"><b className="truncate text-[13.5px] font-bold">{me.admin.nombre}</b><small className="text-xs text-muted">{dueno ? 'Titular' : 'Empleado'}</small></span>
             <ThemeToggle className="h-8 w-8" />
             <button type="button" onClick={salir} aria-label="Salir" title="Salir" className="grid h-8 w-8 place-items-center rounded-[9px] text-muted hover:bg-ink/[.06] hover:text-ink cursor-pointer"><LogOut size={16} /></button>
           </div>
@@ -118,8 +118,8 @@ export default function AdminApp() {
             <button key={v} type="button" onClick={() => ir(v)} aria-current={on ? 'page' : undefined}
               className={cx('flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-[3px] text-[10.5px] font-semibold cursor-pointer transition-colors', on ? 'text-ink' : 'text-muted')}>
               <span className={cx('grid place-items-center transition-[background-color,transform] duration-200 active:scale-[.92]',
-                caja ? '-mt-[22px] h-[52px] w-[52px] rounded-full bg-brand text-white shadow-[0_8px_18px_-8px_rgb(220_38_38/.8),0_0_0_5px_var(--cream)]' : cx('h-7 w-11 rounded-full', on && 'bg-soft'))}>
-                <it.icon size={caja ? 22 : 19} className={!caja && on ? 'text-brand-ink' : undefined} />
+                caja ? '-mt-[22px] h-[52px] w-[52px] rounded-full bg-brand text-white shadow-[0_8px_18px_-8px_rgb(220_38_38/.8),0_0_0_5px_var(--cream)]' : cx('h-7 w-11 rounded-full', on && TINT[it.color]))}>
+                <it.icon size={caja ? 22 : 19} />
               </span>
               {it.short}
             </button>
@@ -137,7 +137,7 @@ export default function AdminApp() {
             <div className="mx-auto mb-2 mt-0.5 h-1 w-[38px] rounded-full bg-line-2" aria-hidden />
             {NAV.filter((n) => !DOCK.includes(n.value)).map((it) => (
               <button key={it.value} type="button" onClick={() => ir(it.value)} className={cx('flex min-h-[50px] items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-semibold cursor-pointer active:bg-field', tab === it.value && 'bg-field')}>
-                <it.icon size={19} className={tab === it.value ? 'text-brand-ink' : 'text-muted'} />{it.label}
+                <IconTile color={it.color} className="h-8 w-8"><it.icon size={17} /></IconTile>{it.label}
               </button>
             ))}
             <hr className="mx-3 my-1.5 border-line" />
@@ -150,7 +150,7 @@ export default function AdminApp() {
           </div>
         </div>
       )}
-      {equipo && <Equipo onClose={() => setEquipo(false)} yo={me.admin.id} />}
+      {equipo && <Equipo onClose={() => setEquipo(false)} yo={iniciales(me.admin.nombre)} />}
     </div>
   );
 }

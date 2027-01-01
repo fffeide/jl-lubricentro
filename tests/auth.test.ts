@@ -121,18 +121,23 @@ describe('panel admin', () => {
     expect((await b.post('/api/auth/admin/send-code', { email: 'no-es-email' })).status).toBe(400);
   });
 
-  it('el dueño suma un empleado por email y ese empleado entra', async () => {
+  it('el equipo son nombres: no entran al panel y quedan anotados en services y ventas', async () => {
     const { env, db } = makeEnv();
     const dueno = browser(env);
     await loginAdmin(dueno, wa, db);
-    expect((await dueno.post('/api/admin/equipo', { nombre: 'ana ruiz', email: 'Ana@JL.com' })).status).toBe(201);
-    expect((await dueno.post('/api/admin/equipo', { nombre: 'x', email: 'mal' })).status).toBe(400);
-    const lista = (await dueno.get('/api/admin/equipo')).data.equipo as { email: string }[];
-    expect(lista.map((a) => a.email)).toContain('ana@jl.com');
-    const ana = browser(env, '3.3.3.3');
-    await ana.post('/api/auth/admin/send-code', { email: 'ana@jl.com' });
-    expect((await ana.post('/api/auth/admin/verify-code', { email: 'ana@jl.com', codigo: wa.lastEmailCode() })).status).toBe(200);
-    expect((await ana.get('/api/admin/resumen')).status).toBe(200);
+    expect((await dueno.post('/api/admin/equipo', { nombre: 'nico' })).status).toBe(201);
+    expect((await dueno.post('/api/admin/equipo', { nombre: '' })).status).toBe(400);
+    expect((await dueno.get('/api/admin/equipo')).data.equipo.map((a: { nombre: string }) => a.nombre)).toEqual(['Nico']);
+    // Nico no tiene email: no puede pedir código al panel.
+    expect(wa.emails).toHaveLength(1);
+    const c = await dueno.post('/api/admin/clientes', { nombre: 'ana ruiz', telefono: '1159524189', vehiculo: { patente: 'AB123CD', marca: 'Fiat', modelo: 'Uno', kmActual: 1000 } });
+    const vid = c.data.vehiculoId ?? (db.prepare('SELECT id FROM vehiculos LIMIT 1').get() as { id: string }).id;
+    expect((await dueno.post(`/api/admin/vehiculos/${vid}/servicios`, { fecha: '2026-12-20', km: 2000, atendio: 'Otro' })).status).toBe(400);
+    expect((await dueno.post(`/api/admin/vehiculos/${vid}/servicios`, { fecha: '2026-12-20', km: 2000, atendio: 'Nico' })).status).toBe(201);
+    expect((db.prepare('SELECT atendio FROM servicios').get() as { atendio: string }).atendio).toBe('Nico');
+    const quitar = db.prepare("SELECT id FROM equipo").get() as { id: string };
+    expect((await dueno.del(`/api/admin/equipo/${quitar.id}`)).status).toBe(200);
+    expect((await dueno.get('/api/admin/equipo')).data.equipo).toHaveLength(0);
   });
 
   it('si Resend falla, no queda el código guardado', async () => {

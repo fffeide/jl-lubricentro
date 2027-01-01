@@ -30,7 +30,7 @@ export interface VehiculoRow {
 export interface ServicioRow {
   id: string; vehiculo_id: string; fecha: string; km: number; tipo: string; tipo_caja: string; aceite: string; litros: number;
   filtro_aceite: number; filtro_aire: number; filtro_combustible: number; filtro_habitaculo: number; aceite_caja: string;
-  otros_json: string; prox_km: number | null; prox_fecha: string | null; notas: string; monto: number; recordatorio_at: string | null;
+  otros_json: string; prox_km: number | null; prox_fecha: string | null; notas: string; monto: number; recordatorio_at: string | null; atendio?: string;
 }
 
 export function servicioOut(s: ServicioRow) {
@@ -39,7 +39,7 @@ export function servicioOut(s: ServicioRow) {
   return {
     id: s.id, vehiculoId: s.vehiculo_id, fecha: s.fecha, km: s.km, tipo: s.tipo, tipoCaja: s.tipo_caja, aceite: s.aceite, litros: s.litros,
     filtros: { aceite: !!s.filtro_aceite, aire: !!s.filtro_aire, combustible: !!s.filtro_combustible, habitaculo: !!s.filtro_habitaculo },
-    aceiteCaja: s.aceite_caja, otros, proxKm: s.prox_km, proxFecha: s.prox_fecha, notas: s.notas, monto: s.monto, recordatorioAt: s.recordatorio_at,
+    aceiteCaja: s.aceite_caja, otros, proxKm: s.prox_km, proxFecha: s.prox_fecha, notas: s.notas, monto: s.monto, recordatorioAt: s.recordatorio_at, atendio: s.atendio ?? '',
   };
 }
 
@@ -69,3 +69,12 @@ export function likeParam(q: string): string {
 }
 
 export { hoyAR };
+
+/** Nombre de quien atendió: vacío, o uno de la lista del equipo. */
+export async function atendioValido(env: Env, body: Record<string, unknown>): Promise<string> {
+  const nombre = typeof body.atendio === 'string' ? body.atendio.trim().slice(0, 40) : '';
+  if (!nombre) return '';
+  const ok = await env.DB.prepare('SELECT 1 FROM equipo WHERE comercio_id = ? AND nombre = ? AND activo = 1').bind(env.COMERCIO_ID, nombre).first();
+  if (!ok) throw new HttpError(400, 'Esa persona no está en el equipo.');
+  return nombre;
+}

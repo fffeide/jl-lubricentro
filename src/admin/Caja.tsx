@@ -4,9 +4,10 @@ import { FORMAS_PAGO, normalizarPatente, type FormaPago } from '../../shared/dom
 import { api, fechaCorta, pesos } from '../lib/api';
 import { useDebounced, useLoad } from '../lib/useLoad';
 import { Button, Card, Empty, ErrorText, Field, IconButton, PageHead, Segmented, Spinner, useToast } from '../ui/ui';
-import { CategoriaChips, type Producto } from './Productos';
+import { Atendio, ultimoAtendio } from './Atendio';
+import { CategoriaBadge, CategoriaChips, type Producto } from './Productos';
 
-interface Venta { id: string; total: number; formaPago: FormaPago; clienteNombre: string; fecha: string; patente: string | null; detalle: string }
+interface Venta { id: string; total: number; formaPago: FormaPago; clienteNombre: string; atendio: string; fecha: string; patente: string | null; detalle: string }
 
 export function Caja() {
   const prods = useLoad<{ productos: Producto[] }>('/api/admin/productos');
@@ -15,6 +16,7 @@ export function Caja() {
   const [cat, setCat] = useState('todos');
   const [q, setQ] = useState('');
   const [formaPago, setFormaPago] = useState<FormaPago>('efectivo');
+  const [atendio, setAtendio] = useState(ultimoAtendio);
   const [patente, setPatente] = useState('');
   const [nombre, setNombre] = useState('');
   const [dueno, setDueno] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export function Caja() {
   async function cobrar() {
     setLoading(true); setError('');
     try {
-      const r = await api<{ total: number; puntos: number }>('/api/admin/ventas', 'POST', { items: cart.map((i) => ({ productoId: i.p.id, cantidad: i.cant })), formaPago, patente, clienteNombre: nombre });
+      const r = await api<{ total: number; puntos: number }>('/api/admin/ventas', 'POST', { items: cart.map((i) => ({ productoId: i.p.id, cantidad: i.cant })), formaPago, patente, clienteNombre: nombre, atendio });
       toast(`Cobrado ${pesos(r.total)}${r.puntos ? ` · +${r.puntos} puntos` : ''}`);
       setCart([]); setPatente(''); setNombre('');
       void prods.reload(); void ventas.reload();
@@ -60,8 +62,9 @@ export function Caja() {
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
             {lista.map((p) => (
               <Card key={p.id} onClick={p.stock > 0 ? () => sumar(p) : undefined} className={p.stock > 0 ? '' : 'opacity-60'}>
+                <div className="mb-2"><CategoriaBadge categoria={p.categoria} /></div>
                 <div className="line-clamp-2 font-semibold">{p.nombre}</div>
-                <div className="mt-1 flex justify-between text-sm"><span className="tabular-nums">{pesos(p.precio)}</span><span className="text-muted">{p.stock > 0 ? `Stock ${p.stock}` : 'Sin stock'}</span></div>
+                <div className="mt-1 flex justify-between text-sm"><span className="font-semibold tnum">{pesos(p.precio)}</span><span className={p.stock > 3 ? 'text-muted' : 'text-warn'}>{p.stock > 0 ? `Stock ${p.stock}` : 'Sin stock'}</span></div>
               </Card>
             ))}
           </div>
@@ -86,6 +89,7 @@ export function Caja() {
           )}
           <Field label="Patente" placeholder="Opcional" autoCapitalize="characters" value={patente} onChange={(e) => setPatente(e.target.value)} hint={dueno ?? undefined} />
           <Field label="Nombre" placeholder="Opcional" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          <Atendio value={atendio} onChange={setAtendio} />
           <Segmented label="Pago" value={formaPago} onChange={setFormaPago} options={Object.entries(FORMAS_PAGO).map(([value, label]) => ({ value: value as FormaPago, label }))} />
           <div className="flex items-baseline justify-between"><span className="text-muted">Total</span><span className="text-[30px] font-bold leading-none tracking-[-0.03em] tnum">{pesos(total)}</span></div>
           <ErrorText>{error}</ErrorText>
@@ -103,7 +107,7 @@ export function Caja() {
               <ul className="mt-2 flex flex-col gap-2">
                 {ventas.data.ventas.slice(0, 20).map((v) => (
                   <li key={v.id}><div className="flex justify-between"><span>{fechaCorta(v.fecha)} · {FORMAS_PAGO[v.formaPago]}</span><span className="tabular-nums">{pesos(v.total)}</span></div>
-                    <div className="truncate text-muted">{[v.patente, v.clienteNombre, v.detalle].filter(Boolean).join(' · ')}</div></li>
+                    <div className="truncate text-muted">{[v.patente, v.clienteNombre, v.detalle, v.atendio && `atendió ${v.atendio}`].filter(Boolean).join(' · ')}</div></li>
                 ))}
               </ul>
             </details>

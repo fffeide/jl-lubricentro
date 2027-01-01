@@ -169,12 +169,16 @@ export function Title({ children, className, aside }: { children: ReactNode; cla
 }
 
 /** Números planos separados por líneas, sin una tarjeta para cada uno. */
-export function Stats({ items, className }: { items: { label: string; value: ReactNode }[]; className?: string }) {
+export function Stats({ items, className }: { items: { label: string; value: ReactNode; color?: Color; icon?: ReactNode }[]; className?: string }) {
   return (
     <div className={cx('grid overflow-hidden rounded-card border border-line bg-surface', items.length >= 4 ? 'grid-cols-2 lg:grid-cols-4' : items.length === 3 ? 'grid-cols-3' : 'grid-cols-2', className)}>
       {items.map((it, i) => (
         <div key={it.label} className={cx('grid min-w-0 gap-1.5 px-4 py-4 sm:px-5', i > 0 && 'border-l border-line', items.length >= 4 && i === 2 && 'max-lg:border-l-0', items.length >= 4 && i >= 2 && 'max-lg:border-t max-lg:border-line')}>
-          <span className="truncate text-[13px] text-muted">{it.label}</span>
+          <span className="flex min-w-0 items-center gap-2 text-[13px] text-muted">
+            {it.icon && it.color && <IconTile color={it.color} className="h-6 w-6 rounded-[7px] [&>svg]:h-3.5 [&>svg]:w-3.5">{it.icon}</IconTile>}
+            {!it.icon && it.color && <i className={cx('h-2 w-2 shrink-0 rounded-full', SOLID[it.color])} aria-hidden />}
+            <span className="truncate">{it.label}</span>
+          </span>
           <b className="truncate text-[26px] font-bold leading-none tracking-[-0.03em] tnum sm:text-[30px]">{it.value}</b>
         </div>
       ))}
@@ -182,6 +186,27 @@ export function Stats({ items, className }: { items: { label: string; value: Rea
   );
 }
 export function Stat({ label, value }: { label: string; value: ReactNode }) { return <Stats items={[{ label, value }]} className="grid-cols-1" />; }
+
+/* ── Colores de apoyo ── */
+export type Color = 'red' | 'blue' | 'green' | 'amber' | 'violet' | 'teal' | 'pink';
+/** Fondo suave y texto del mismo color, para íconos, avatares y chips. */
+export const TINT: Record<Color, string> = {
+  red: 'bg-c-red/12 text-c-red', blue: 'bg-c-blue/12 text-c-blue', green: 'bg-c-green/12 text-c-green', amber: 'bg-c-amber/14 text-c-amber',
+  violet: 'bg-c-violet/12 text-c-violet', teal: 'bg-c-teal/12 text-c-teal', pink: 'bg-c-pink/12 text-c-pink',
+};
+export const SOLID: Record<Color, string> = {
+  red: 'bg-c-red', blue: 'bg-c-blue', green: 'bg-c-green', amber: 'bg-c-amber', violet: 'bg-c-violet', teal: 'bg-c-teal', pink: 'bg-c-pink',
+};
+const ORDEN: Color[] = ['blue', 'green', 'amber', 'violet', 'teal', 'pink', 'red'];
+/** Color fijo por nombre: la misma persona siempre con el mismo avatar. */
+export function avatarTone(nombre: string): string {
+  let h = 0;
+  for (const ch of nombre) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TINT[ORDEN[h % ORDEN.length]];
+}
+export function IconTile({ color, children, className }: { color: Color; children: ReactNode; className?: string }) {
+  return <span className={cx('grid shrink-0 place-items-center rounded-[10px]', TINT[color], className ?? 'h-8 w-8')}>{children}</span>;
+}
 
 /* ── Estados ── */
 type Tone = 'ok' | 'warn' | 'bad' | 'muted';

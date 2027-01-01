@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, Download, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { CalendarCheck, Car, ChevronRight, Download, Plus, Search, SlidersHorizontal, Users } from 'lucide-react';
 import { api, fechaCorta, miles } from '../lib/api';
 import { useDebounced, useLoad } from '../lib/useLoad';
-import { Button, Chips, Empty, Field, List, Modal, PageHead, Row, Segmented, Select, Spinner, Stats, btnCls } from '../ui/ui';
+import { Button, Chips, Empty, Field, List, Modal, PageHead, Row, Segmented, Select, Spinner, Stats, avatarTone, btnCls } from '../ui/ui';
 import { ClienteModal, NuevoClienteModal } from './ClienteModal';
 import type { ClienteFila } from './types';
 
@@ -46,9 +46,9 @@ export function Clientes() {
         </>} />
 
       <Stats items={[
-        { label: 'Clientes', value: miles(resumen.data?.clientes) },
-        { label: 'Autos', value: miles(resumen.data?.autos) },
-        { label: 'Hoy', value: miles(resumen.data?.hoy) },
+        { label: 'Clientes', value: miles(resumen.data?.clientes), color: 'blue', icon: <Users /> },
+        { label: 'Autos', value: miles(resumen.data?.autos), color: 'teal', icon: <Car /> },
+        { label: 'Hoy', value: miles(resumen.data?.hoy), color: 'green', icon: <CalendarCheck /> },
       ]} />
 
       <div className="flex flex-col gap-3">
@@ -72,7 +72,7 @@ export function Clientes() {
           <List>
             {rows.map((c) => (
               <Row key={c.id} onClick={() => setAbierto(c.id)}>
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-field text-[13px] font-bold text-ink-2">{c.nombre.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-bold ${avatarTone(c.nombre)}`}>{c.nombre.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <b className="truncate text-[15px] font-semibold">{c.nombre}</b>
                   <small className="truncate text-[13px] text-muted">{c.vehiculos || 'Sin autos'}</small>
@@ -80,7 +80,7 @@ export function Clientes() {
                 <span className="hidden shrink-0 text-right text-[13px] text-muted sm:grid">
                   <span>Última visita</span><b className="font-semibold text-ink-2">{fechaCorta(c.ultima_visita)}</b>
                 </span>
-                {c.puntos > 0 && <span className="shrink-0 rounded-full bg-field px-2.5 py-1 text-[12.5px] font-bold tnum">{miles(c.puntos)} pts</span>}
+                {c.puntos > 0 && <span className="shrink-0 rounded-full bg-c-pink/12 px-2.5 py-1 text-[12.5px] font-bold text-c-pink tnum">{miles(c.puntos)} pts</span>}
                 <ChevronRight size={18} className="shrink-0 text-faint" />
               </Row>
             ))}

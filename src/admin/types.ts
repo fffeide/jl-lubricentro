@@ -3,7 +3,7 @@ import type { EstadoVehiculo } from '../../shared/domain';
 export interface Servicio {
   id: string; vehiculoId: string; fecha: string; km: number; tipo: string; tipoCaja: string; aceite: string; litros: number;
   filtros: { aceite: boolean; aire: boolean; combustible: boolean; habitaculo: boolean }; aceiteCaja: string; otros: string[];
-  proxKm: number | null; proxFecha: string | null; notas?: string; monto?: number; recordatorioAt?: string | null;
+  proxKm: number | null; proxFecha: string | null; notas?: string; monto?: number; recordatorioAt?: string | null; atendio?: string;
 }
 export interface Vehiculo {
   id: string; clienteId: string | null; grupoId: string | null; patente: string; marca: string; modelo: string; anio: number | null; motor: string;

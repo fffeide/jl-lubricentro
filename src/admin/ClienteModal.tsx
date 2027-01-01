@@ -238,6 +238,7 @@ export function ServicioItem({ s, onBorrar }: { s: Servicio; onBorrar?: () => vo
       {s.otros.length > 0 && <div className="text-muted">También: {s.otros.join(', ')}</div>}
       {(s.proxKm || s.proxFecha) && <div>Próximo: {[s.proxKm && `${miles(s.proxKm)} km`, s.proxFecha && fechaCorta(s.proxFecha)].filter(Boolean).join(' o ')}</div>}
       {s.notas && <div className="text-muted">{s.notas}</div>}
+      {s.atendio && <div className="text-muted">Atendió {s.atendio}</div>}
     </li>
   );
 }

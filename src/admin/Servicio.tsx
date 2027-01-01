@@ -3,6 +3,7 @@ import { MessageCircle, X } from 'lucide-react';
 import { TIPOS_SERVICIO, sumarDias, type TipoServicio } from '../../shared/domain';
 import { mensajeBienvenida, mensajeServicio, waLink } from '../../shared/mensajes';
 import { api, hoy, miles } from '../lib/api';
+import { Atendio, ultimoAtendio } from './Atendio';
 import { Button, ErrorText, Field, Modal, Segmented, Select, TextArea, Toggle, btnCls } from '../ui/ui';
 import type { Vehiculo } from './types';
 
@@ -19,6 +20,7 @@ export function NuevoServicioModal({ vehiculo, cliente, onClose, onSaved }: {
   });
   const [filtros, setFiltros] = useState({ aceite: true, aire: true, combustible: false, habitaculo: true });
   const [otros, setOtros] = useState<string[]>([]);
+  const [atendio, setAtendio] = useState(ultimoAtendio);
   const [otro, setOtro] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,7 +46,7 @@ export function NuevoServicioModal({ vehiculo, cliente, onClose, onSaved }: {
       const km = Number(f.km.replace(/\D/g, '')) || 0;
       const proxKm = f.proxKm ? Number(f.proxKm.replace(/\D/g, '')) : null;
       const r = await api<{ puntos: number; primerServicio: boolean }>(`/api/admin/vehiculos/${vehiculo.id}/servicios`, 'POST', {
-        ...f, km, proxKm, litros: Number(f.litros) || 0, monto: Number(f.monto.replace(/\D/g, '')) || 0, filtros, otros,
+        ...f, km, proxKm, litros: Number(f.litros) || 0, monto: Number(f.monto.replace(/\D/g, '')) || 0, filtros, otros, atendio,
       });
       const link = `${location.origin}/MiLubricentro`;
       const auto = { marca: vehiculo.marca, modelo: vehiculo.modelo, patente: vehiculo.patente };
@@ -130,6 +132,7 @@ export function NuevoServicioModal({ vehiculo, cliente, onClose, onSaved }: {
           <Field label="o fecha" type="date" value={f.proxFecha} onChange={set('proxFecha')} />
           <Field label="Monto" inputMode="numeric" placeholder="0" className="col-span-2" value={f.monto} onChange={set('monto')} />
           <TextArea label="Notas del técnico" className="col-span-2" value={f.notas} onChange={set('notas')} />
+          <div className="col-span-2"><Atendio value={atendio} onChange={setAtendio} /></div>
         </div>
       )}
       <div className="mt-3"><ErrorText>{error}</ErrorText></div>

@@ -1,7 +1,7 @@
 import { calcularPuntos, normalizarMarca, normalizarNombre, normalizarPatente, normalizeArWhatsApp, hoyAR, TIPOS_SERVICIO, type TipoServicio } from '../../shared/domain';
 import { HttpError, json } from '../lib/http';
 import { newId } from '../lib/crypto';
-import { getConfig, likeParam, saldoPuntos, servicioOut, vehiculosCon, type ServicioRow } from '../lib/data';
+import { atendioValido, getConfig, likeParam, saldoPuntos, servicioOut, vehiculosCon, type ServicioRow } from '../lib/data';
 import { bool, fecha, id, int, num, oneOf, str } from '../lib/validate';
 import { route, type Ctx, type Route } from '../router';
 
@@ -209,15 +209,16 @@ async function crearServicio(ctx: Ctx) {
   const filtros = (b.filtros && typeof b.filtros === 'object' ? b.filtros : {}) as Record<string, unknown>;
   const proxKm = b.proxKm === '' || b.proxKm == null ? null : int(b, 'proxKm', 0, 3_000_000);
   const aceite = str(b, 'aceite', 80);
+  const atendio = await atendioValido(env, b);
   const sid = newId();
   const cfg = await getConfig(env);
   const puntos = v.cliente_id ? calcularPuntos(cfg, monto) : 0;
   const stmts = [
     env.DB.prepare(`INSERT INTO servicios (id, comercio_id, vehiculo_id, fecha, km, tipo, tipo_caja, aceite, litros, filtro_aceite, filtro_aire, filtro_combustible,
-      filtro_habitaculo, aceite_caja, otros_json, prox_km, prox_fecha, notas, monto, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      filtro_habitaculo, aceite_caja, otros_json, prox_km, prox_fecha, notas, monto, created_by, atendio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(sid, env.COMERCIO_ID, vid, fechaServ, km, tipo, tipoCaja, aceite, num(b, 'litros', 0, 100), bool(filtros, 'aceite') ? 1 : 0, bool(filtros, 'aire') ? 1 : 0,
         bool(filtros, 'combustible') ? 1 : 0, bool(filtros, 'habitaculo') ? 1 : 0, tipoCaja === 'automatica' ? str(b, 'aceiteCaja', 80) : '', JSON.stringify(otros),
-        proxKm, fecha(b, 'proxFecha'), str(b, 'notas', 1000), monto, ctx.session.sujetoId),
+        proxKm, fecha(b, 'proxFecha'), str(b, 'notas', 1000), monto, ctx.session.sujetoId, atendio),
     env.DB.prepare(`UPDATE vehiculos SET km_actual = MAX(km_actual, ?), aceite_recomendado = CASE WHEN ? <> '' THEN ? ELSE aceite_recomendado END
       WHERE comercio_id = ? AND id = ?`).bind(km, aceite, aceite, env.COMERCIO_ID, vid),
   ];
