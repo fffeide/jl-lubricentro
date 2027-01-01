@@ -7,6 +7,7 @@ import { logout, sendCode, verifyCode } from './routes/auth';
 import { clientesRoutes } from './routes/admin-clientes';
 import { enviarRecordatoriosAutomaticos, negocioRoutes } from './routes/admin-negocio';
 import { hubRoutes } from './routes/hub';
+import { serveStatic } from './static';
 
 const adminRoutes: Route[] = [...clientesRoutes, ...negocioRoutes];
 
@@ -57,8 +58,7 @@ export default {
       url.searchParams.delete('patente');
       return Response.redirect(url.toString(), 302);
     }
-    if (!env.ASSETS) return new Response('Not found', { status: 404 });
-    return withSecurityHeaders(await env.ASSETS.fetch(request));
+    return withSecurityHeaders(serveStatic(request, url));
   },
 
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {

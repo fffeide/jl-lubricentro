@@ -6,12 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  },
+  // La app va empaquetada dentro del Worker (scripts/embed-assets.mjs), sin subida aparte de archivos.
   // Base y KV propios de JL. Los id se completan al crearlos (wrangler d1 create / kv namespace create).
   "d1_databases": [
     { "binding": "DB", "database_name": "jl-lubricentro", "database_id": "74f683d3-bdee-4cf4-ba33-65c8b1561e50", "migrations_dir": "migrations" }
