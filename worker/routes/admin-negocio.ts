@@ -1,6 +1,7 @@
-import { CATEGORIAS, FORMAS_PAGO, TIPOS_GRUPO, calcularPuntos, hoyAR, normalizarNombre, normalizarPatente, normalizeArWhatsApp, sumarDias, type Categoria, type FormaPago, type TipoGrupo } from '../../shared/domain';
+import { CATEGORIAS, FORMAS_PAGO, TIPOS_GRUPO, calcularPuntos, hoyAR, normalizarNombre, normalizarPatente, sumarDias, type Categoria, type FormaPago, type TipoGrupo } from '../../shared/domain';
 import { mensajeRecordatorio } from '../../shared/mensajes';
 import { newId } from '../lib/crypto';
+import { normalizeEmail } from '../lib/email';
 import { getConfig, saldoPuntos, vehiculosCon } from '../lib/data';
 import { HttpError, json } from '../lib/http';
 import { bool, id, int, oneOf, str } from '../lib/validate';
@@ -373,7 +374,7 @@ async function ajustarPuntos(ctx: Ctx) {
 
 // ---------- Equipo (quién entra al panel) ----------
 async function equipo(ctx: Ctx) {
-  const r = await ctx.env.DB.prepare('SELECT id, nombre, telefono, rol, activo FROM admins WHERE comercio_id = ? ORDER BY rol, nombre').bind(ctx.env.COMERCIO_ID).all();
+  const r = await ctx.env.DB.prepare('SELECT id, nombre, email, rol, activo FROM admins WHERE comercio_id = ? ORDER BY rol, nombre').bind(ctx.env.COMERCIO_ID).all();
   return json({ equipo: r.results });
 }
 
@@ -384,10 +385,10 @@ async function soloDueno(ctx: Ctx) {
 
 async function sumarEquipo(ctx: Ctx) {
   await soloDueno(ctx);
-  const tel = normalizeArWhatsApp(str(ctx.body, 'telefono', 30, true));
-  if (!tel) throw new HttpError(400, 'Revisá el WhatsApp.');
-  await ctx.env.DB.prepare(`INSERT INTO admins (id, comercio_id, nombre, telefono, rol) VALUES (?, ?, ?, ?, 'empleado')
-    ON CONFLICT(comercio_id, telefono) DO UPDATE SET activo = 1, nombre = excluded.nombre`).bind(newId(), ctx.env.COMERCIO_ID, normalizarNombre(str(ctx.body, 'nombre', 60, true)), tel).run();
+  const email = normalizeEmail(ctx.body.email);
+  if (!email) throw new HttpError(400, 'Revisá el email.');
+  await ctx.env.DB.prepare(`INSERT INTO admins (id, comercio_id, nombre, email, rol) VALUES (?, ?, ?, ?, 'empleado')
+    ON CONFLICT(comercio_id, email) WHERE email IS NOT NULL DO UPDATE SET activo = 1, nombre = excluded.nombre`).bind(newId(), ctx.env.COMERCIO_ID, normalizarNombre(str(ctx.body, 'nombre', 60, true)), email).run();
   return json({ ok: true }, 201);
 }
 

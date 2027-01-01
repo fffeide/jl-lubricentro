@@ -93,11 +93,54 @@ describe('código por WhatsApp (cliente)', () => {
 });
 
 describe('panel admin', () => {
-  it('no manda código a números que no son del equipo, y responde igual', async () => {
+  it('no manda código a emails que no son del equipo, y responde igual', async () => {
     const { env } = makeEnv();
-    const r = await browser(env).post('/api/auth/admin/send-code', { telefono: '1159524189' });
+    const r = await browser(env).post('/api/auth/admin/send-code', { email: 'otro@ejemplo.com' });
     expect(r.status).toBe(200);
+    expect(wa.emails).toHaveLength(0);
     expect(wa.sent).toHaveLength(0);
+  });
+
+  it('el código del panel sale por email con Resend, no por WhatsApp', async () => {
+    const { env, db } = makeEnv();
+    await loginAdmin(browser(env), wa, db, 'Dueno@JL.com'.toLowerCase());
+    expect(wa.sent).toHaveLength(0);
+    expect(wa.emails).toHaveLength(1);
+    const { body, headers } = wa.emails[0];
+    expect(body.to).toEqual(['dueno@jl.com']);
+    expect(body.from).toBe('JL Lubricentro <panel@tabora.ar>');
+    expect((headers as Record<string, string>).Authorization).toBe('Bearer re_test');
+  });
+
+  it('acepta el email con mayúsculas y espacios, y rechaza uno mal escrito', async () => {
+    const { env, db } = makeEnv();
+    db.prepare("INSERT INTO admins (id, comercio_id, nombre, email, rol) VALUES ('a1', 'jl', 'Dueño', 'dueno@jl.com', 'dueno')").run();
+    const b = browser(env);
+    expect((await b.post('/api/auth/admin/send-code', { email: '  Dueno@JL.com ' })).status).toBe(200);
+    expect(wa.emails).toHaveLength(1);
+    expect((await b.post('/api/auth/admin/send-code', { email: 'no-es-email' })).status).toBe(400);
+  });
+
+  it('el dueño suma un empleado por email y ese empleado entra', async () => {
+    const { env, db } = makeEnv();
+    const dueno = browser(env);
+    await loginAdmin(dueno, wa, db);
+    expect((await dueno.post('/api/admin/equipo', { nombre: 'ana ruiz', email: 'Ana@JL.com' })).status).toBe(201);
+    expect((await dueno.post('/api/admin/equipo', { nombre: 'x', email: 'mal' })).status).toBe(400);
+    const lista = (await dueno.get('/api/admin/equipo')).data.equipo as { email: string }[];
+    expect(lista.map((a) => a.email)).toContain('ana@jl.com');
+    const ana = browser(env, '3.3.3.3');
+    await ana.post('/api/auth/admin/send-code', { email: 'ana@jl.com' });
+    expect((await ana.post('/api/auth/admin/verify-code', { email: 'ana@jl.com', codigo: wa.lastEmailCode() })).status).toBe(200);
+    expect((await ana.get('/api/admin/resumen')).status).toBe(200);
+  });
+
+  it('si Resend falla, no queda el código guardado', async () => {
+    const { env, db } = makeEnv({ RESEND_API_KEY: undefined });
+    db.prepare("INSERT INTO admins (id, comercio_id, nombre, email, rol) VALUES ('a1', 'jl', 'Dueño', 'dueno@jl.com', 'dueno')").run();
+    const r = await browser(env).post('/api/auth/admin/send-code', { email: 'dueno@jl.com' });
+    expect(r.status).toBe(502);
+    expect((db.prepare('SELECT COUNT(*) AS n FROM otp_challenges').get() as { n: number }).n).toBe(0);
   });
 
   it('el dueño entra con código y la cookie es aparte de la del cliente', async () => {

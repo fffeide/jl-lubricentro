@@ -61,7 +61,7 @@ export function makeEnv(over: Partial<Env> = {}) {
   const DB = makeD1();
   const env = {
     DB, KV: makeKV(), COMERCIO_ID: 'jl', ALLOWED_ORIGINS: 'https://jl.tabora.ar,https://jlubricentro.com', PUBLIC_URL: 'https://jlubricentro.com',
-    WA_TEMPLATE_CODIGO: 'codigo_tabora', WA_TEMPLATE_LANG: 'es_AR', WHATSAPP_TOKEN: 'test-token', WHATSAPP_PHONE_ID: '123', ...over,
+    WA_TEMPLATE_CODIGO: 'codigo_tabora', WA_TEMPLATE_LANG: 'es_AR', WHATSAPP_TOKEN: 'test-token', WHATSAPP_PHONE_ID: '123', RESEND_API_KEY: 're_test', RESEND_FROM: 'JL Lubricentro <panel@tabora.ar>', ...over,
   } as unknown as Env;
   return { env, db: DB.raw };
 }
@@ -89,9 +89,10 @@ export function browser(env: Env, ip = '1.1.1.1') {
   return { call, jar, get: (p: string) => call('GET', p), post: (p: string, b: unknown = {}) => call('POST', p, b), patch: (p: string, b: unknown) => call('PATCH', p, b), del: (p: string, b: unknown = {}) => call('DELETE', p, b) };
 }
 
-/** Captura los mensajes que saldrían a Meta. */
+/** Captura los mensajes que saldrían a Meta y los emails que saldrían a Resend. */
 export function mockWhatsApp() {
   const sent: any[] = [];
+  const emails: any[] = [];
   const orig = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
@@ -99,9 +100,13 @@ export function mockWhatsApp() {
       sent.push({ url, headers: init?.headers, body: JSON.parse(String(init?.body)) });
       return new Response(JSON.stringify({ messages: [{ id: 'wamid.x' }] }), { status: 200 });
     }
+    if (url === 'https://api.resend.com/emails') {
+      emails.push({ headers: init?.headers, body: JSON.parse(String(init?.body)) });
+      return new Response(JSON.stringify({ id: 'email_x' }), { status: 200 });
+    }
     return orig(input as RequestInfo, init);
   }) as typeof fetch;
-  return { sent, lastCode: () => sent.at(-1)?.body.template.components[0].parameters[0].text as string, restore: () => { globalThis.fetch = orig; } };
+  return { sent, emails, lastEmailCode: () => /\b(\d{6})\b/.exec(emails.at(-1)?.body.text ?? '')?.[1] as string, lastCode: () => sent.at(-1)?.body.template.components[0].parameters[0].text as string, restore: () => { globalThis.fetch = orig; } };
 }
 
 export async function loginCliente(b: ReturnType<typeof browser>, wa: ReturnType<typeof mockWhatsApp>, telefono: string) {
@@ -109,8 +114,8 @@ export async function loginCliente(b: ReturnType<typeof browser>, wa: ReturnType
   return b.post('/api/auth/cliente/verify-code', { telefono, codigo: wa.lastCode() });
 }
 
-export async function loginAdmin(b: ReturnType<typeof browser>, wa: ReturnType<typeof mockWhatsApp>, db: DatabaseSync, telefono = '5491100000001') {
-  db.prepare("INSERT OR IGNORE INTO admins (id, comercio_id, nombre, telefono, rol) VALUES ('adm1', 'jl', 'Dueño', ?, 'dueno')").run(telefono);
-  await b.post('/api/auth/admin/send-code', { telefono });
-  return b.post('/api/auth/admin/verify-code', { telefono, codigo: wa.lastCode() });
+export async function loginAdmin(b: ReturnType<typeof browser>, wa: ReturnType<typeof mockWhatsApp>, db: DatabaseSync, email = 'dueno@jl.com') {
+  db.prepare("INSERT OR IGNORE INTO admins (id, comercio_id, nombre, email, rol) VALUES ('adm1', 'jl', 'Dueño', ?, 'dueno')").run(email);
+  await b.post('/api/auth/admin/send-code', { email });
+  return b.post('/api/auth/admin/verify-code', { email, codigo: wa.lastEmailCode() });
 }
